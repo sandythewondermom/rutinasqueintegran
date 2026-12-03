@@ -1244,8 +1244,9 @@ function renderLogin(mode){
     const err = r && r.error;
     if (err) {
       const m = String(err.message || "");
-      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si es tu primera vez, crea tu cuenta.");
-      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo. Entra con tu contraseña o recupérala.");
+      if (mode === "login" && /confirm/i.test(m)) return msg(am, "Tu cuenta aún no está confirmada. Busca en tu correo (y en spam) el mensaje de confirmación, o pulsa «He olvidado mi contraseña» para recibir un enlace nuevo.");
+      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si ya tenías cuenta (por ejemplo, de La Brújula), usa esa contraseña o pulsa «He olvidado mi contraseña».");
+      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo (puede ser la de La Brújula). Vuelve a «Entrar» con esa contraseña o pulsa «He olvidado mi contraseña».");
       return msg(am, "No se ha podido completar. Inténtalo de nuevo en un momento.");
     }
     if (mode === "forgot") return msg(am, "Listo. Revisa tu correo (y la carpeta de spam) para crear una contraseña nueva.", true);
