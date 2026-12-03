@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutinas que Integran · Cerebro Organizado</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --card:#FFFFFF; --ink:#2B2238; --muted:#675F73; --line:#DCE3E1;
+  --teal:#17736C; --teal-soft:#DCEFEC; --sun:#F2B930; --sun-soft:#FCF0CF; --plum:#5B3F78; --rust:#B4532A; --rust-soft:#F8E3D6;
+  --s-seg:#17736C; --s-pos:#7A4FA3; --s-com:#B07800; --s-apr:#2F6FB3; --s-aut:#3E8E41;
+  color-scheme: light;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16131B; --card:#211D28; --ink:#F1EEF5; --muted:#ABA4B6; --line:#36313E;
+    --teal:#4FC1B7; --teal-soft:#1E3533; --sun:#F5C552; --sun-soft:#3A3120; --plum:#C7A8E8; --rust:#EE9A72; --rust-soft:#3B2820;
+    --s-seg:#4FC1B7; --s-pos:#B790E0; --s-com:#F5C552; --s-apr:#7FB2EC; --s-aut:#7CC97F;
+    color-scheme: dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px 130px}
+header.top{padding:20px 0 8px}
+.logo{display:block;width:116px;height:auto;margin:0 0 14px}
+@media (prefers-color-scheme: dark){.logo{background:#fff;border-radius:12px;padding:6px 10px;width:132px}}
+.prog{font-size:15px;color:var(--teal);font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(36px,10vw,56px);font-weight:800;letter-spacing:-.02em}
+h1 span{display:block;color:var(--muted);font-weight:500;font-size:.4em;letter-spacing:0;margin-top:10px;line-height:1.35}
+h2{font-size:24px;font-weight:700;margin:30px 0 10px}
+
+.gift{background:var(--rust-soft);border-radius:20px;padding:20px;margin:18px 0 6px;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start}
+.gift .ic{font-size:40px;line-height:1}
+.gift h3{font-size:21px;margin-bottom:4px;color:var(--rust)}
+.gift p{margin:0}
+
+/* Formulario */
+.field{margin:26px 0}
+.field label,.field .lbl{display:block;font-weight:700;font-size:18px}
+.hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
+input[type=text],input[type=email],input[type=password]{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px}
+.lvl{display:grid;gap:10px}
+.lvl button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;text-align:left;cursor:pointer;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.lvl button .num{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px}
+.lvl button b{display:block;font-size:18px}
+.lvl button span.d{color:var(--muted);font-size:15px}
+.lvl button[aria-pressed="true"]{border-color:var(--teal)}
+.lvl button[aria-pressed="true"] .num{background:var(--teal);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.summary{background:var(--teal-soft);border-radius:14px;padding:14px 16px;margin:20px 0}
+
+.btn{border:none;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:16px}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.ghost{background:var(--card);border:1.5px solid var(--line)}
+.btn.big{width:100%;padding:16px;font-size:18px}
+.linkbtn{background:none;border:none;color:var(--teal);font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+
+/* Hoy */
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
+.ring{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:20px 0 0}
+.ring svg{flex:none}
+.ring p{margin:0}
+.ring small{color:var(--muted)}
+.slotlabel{margin:30px 0 12px;display:flex;gap:10px;align-items:center}
+.slotlabel .mini{width:44px;height:44px;border-radius:22px 22px 8px 8px;display:grid;place-items:center;font-size:22px;flex:none}
+.slotlabel h2{margin:0;font-size:24px}
+.slotlabel small{display:block;color:var(--muted);font-size:14px}
+
+/* Reloj del día */
+.day{margin:22px -20px 0;padding:0 20px 6px;overflow-x:auto;display:flex;gap:10px;scrollbar-width:none}
+.day::-webkit-scrollbar{display:none}
+.slot{flex:0 0 auto;width:88px;border:none;background:transparent;padding:0;cursor:pointer;text-align:left}
+.slot .sky{height:88px;border-radius:44px 44px 14px 14px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-size:32px;border:2px solid transparent;transition:transform .15s}
+.slot .nm{display:block;font-size:14px;font-weight:700;margin-top:8px;line-height:1.2}
+.slot .tm{display:block;font-size:13px;color:var(--muted)}
+.slot[aria-pressed="true"] .sky{border-color:var(--ink);transform:translateY(-4px)}
+.sky.m{background:linear-gradient(180deg,#FFE8B0,#FFD27A)}
+.sky.d{background:linear-gradient(180deg,#BFE3F2,#8FCBE6)}
+.sky.t{background:linear-gradient(180deg,#FFD0B5,#F4A98A)}
+.sky.n{background:linear-gradient(180deg,#5B4C86,#2F2A55)}
+.sky.f{background:linear-gradient(180deg,#F6C28B,#C9662F)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.moment-h{margin:24px 0 4px;font-size:28px}
+.moment-p{color:var(--muted);margin:0 0 16px}
+
+/* Tarjeta */
+.act{background:var(--card);border-radius:18px;margin:0 0 12px;border:1px solid var(--line);overflow:hidden}
+.act-head{display:flex;gap:12px;align-items:flex-start;padding:16px 16px 14px;cursor:pointer;width:100%;background:none;border:none;text-align:left}
+.act-head h3{font-size:20px;margin-bottom:6px}
+.tags{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tags span{display:inline-flex;align-items:center;gap:5px}
+.chev{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);transition:transform .2s}
+.act.open .chev{transform:rotate(180deg)}
+.act-row{display:flex;align-items:flex-start}
+.act-row .act-head{padding-left:4px}
+.chk{flex:none;width:52px;height:52px;margin:6px 0 0 6px;border:none;background:none;cursor:pointer;display:grid;place-items:center;border-radius:14px;-webkit-tap-highlight-color:transparent}
+.chk .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--muted);background:var(--card);display:grid;place-items:center;transition:background .18s,border-color .18s}
+.chk svg{width:20px;height:20px;overflow:visible}
+.chk path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.act.isdone .chk .box{background:var(--teal);border-color:var(--teal)}
+.act.isdone .chk path{stroke-dashoffset:0}
+.act-head h3 .tt{position:relative;display:inline}
+.act.isdone .act-head h3 .tt{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--muted)}
+/* animación solo al marcar en ese momento */
+.act.pop .chk .box{animation:chkBounce .42s cubic-bezier(.3,1.6,.5,1)}
+.act.pop .chk path{animation:chkDraw .3s .1s ease-out both}
+.act.pop .act-head h3 .tt{text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--muted),var(--muted)) no-repeat 0 58%/0% 2px;animation:strike .35s .25s ease-out forwards}
+@keyframes chkBounce{0%{transform:scale(1)}35%{transform:scale(.78)}70%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes chkDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes strike{to{background-size:100% 2px}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion: reduce){.act.pop .chk .box,.act.pop .chk path,.act.pop .act-head h3 .tt{animation:none}.act.pop .act-head h3 .tt{text-decoration:line-through;background:none}.heart.beat{animation:none!important}}
+.act-body{display:none;padding:0 16px 16px}
+.act.open .act-body{display:block}
+.lvtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin:0 0 14px}
+.lvtabs button{border:none;background:none;border-radius:9px;padding:8px 4px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);line-height:1.2}
+.lvtabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lvnote{font-size:14px;color:var(--muted);margin:-6px 0 12px}
+.sys{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sys span{font-size:12px;font-weight:700;background:var(--teal-soft);color:var(--teal);border-radius:6px;padding:3px 8px}
+.steps{margin:0 0 14px;padding-left:22px}
+.steps li{margin-bottom:6px}
+.say{background:var(--sun-soft);border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:18px}
+.say b,.obs b,.up b{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.obs,.up{padding:10px 14px;border-left:3px solid var(--teal);margin:0 0 10px}
+.up{border-left-color:var(--plum)}
+.act-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.act.isdone .act-actions .primary{background:var(--teal-soft);color:var(--teal)}
+.act-actions .ghost[aria-pressed="true"]{color:var(--plum)}
+
+/* Racha */
+.streak{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px 16px;margin:20px 0 10px}
+.streak .lab{font-size:15px;color:var(--muted);margin:0 0 12px;text-align:center}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.d7{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:15px;color:var(--muted);background:var(--card)}
+.d7.on{background:var(--rust);border-color:var(--rust);color:#fff}
+.d7.today{border-color:var(--ink);color:var(--ink)}
+.d7.on.today{border-color:var(--ink);color:#fff}
+.d7.fut{border-style:dashed;opacity:.55}
+.d7.on.pop7{animation:chkBounce .45s cubic-bezier(.3,1.6,.5,1)}
+.srow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;min-height:64px}
+.heart{display:block;transform-origin:center;transition:transform .3s}
+.heart path{fill:var(--rust)}
+.heart.zero path{fill:none;stroke:var(--muted);stroke-width:2}
+.heart.beat{animation:beat .9s ease-in-out 1}
+@keyframes beat{0%,100%{transform:scale(var(--s,1))}25%{transform:scale(calc(var(--s,1)*1.18))}50%{transform:scale(calc(var(--s,1)*.96))}70%{transform:scale(calc(var(--s,1)*1.08))}}
+.srow strong{font-family:"Bricolage Grotesque",sans-serif;font-size:24px;line-height:1.1;display:block}
+.srow small{color:var(--muted);font-size:14px}
+
+/* Progreso */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 8px;align-items:end}
+.wd{text-align:center;font-size:13px;color:var(--muted)}
+.bar{height:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column-reverse;padding:4px;gap:3px;margin-bottom:6px}
+.bar i{display:block;height:14px;border-radius:5px;background:var(--teal)}
+.wd.today{color:var(--ink);font-weight:700}
+.wd.today .bar{border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat strong{font-family:"Bricolage Grotesque",sans-serif;font-size:40px;display:block;line-height:1}
+.stat span{color:var(--muted);font-size:15px}
+textarea{width:100%;min-height:110px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;resize:vertical}
+.saved{font-size:13px;color:var(--muted);min-height:20px;margin-top:4px}
+.sub{font-weight:700;margin:14px 0 8px;font-size:15px}
+.list{list-style:none;padding:0;margin:0 0 20px}
+.list li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.list li small{color:var(--muted);flex:none}
+.hist li{display:block}
+.hist li b{display:block;font-size:14px;color:var(--muted)}
+.empty{color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;display:block!important}
+
+/* Guía */
+.pillar{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.pillar .n{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px}
+.pillar h3{font-size:22px;margin-bottom:4px}
+.pillar p{margin:0;color:var(--muted)}
+.box{background:var(--card);border-radius:18px;border:1px solid var(--line);padding:6px 18px;margin-top:14px}
+.box p{margin:12px 0}
+.box.warn{border-left:4px solid var(--rust)}
+.legend{display:grid;gap:10px;margin-top:10px}
+.legend div{display:flex;gap:10px;align-items:baseline}
+.note{font-size:14px;color:var(--muted);margin-top:28px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:4px;z-index:5}
+nav.tabs a{flex:1;max-width:160px;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 2px;border-radius:12px}
+nav.tabs a .ic{display:block;font-size:22px;line-height:1.2}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--bg)}
+.view{display:none}
+.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:6;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.muted{color:var(--muted);font-size:15px;margin:0 0 12px}
+.ex{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.ex h4{margin:6px 0 4px;font-size:17px}
+.ex p{margin:0 0 6px}
+.ex .t{font-size:14px;color:var(--muted)}
+.k{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.k.C{background:var(--teal-soft);color:var(--teal)}
+.k.A{background:var(--sun-soft);color:var(--s-com)}
+.k.I,.k.AI{background:var(--rust-soft);color:var(--rust)}
+.ok,.stop{padding:10px 14px;border-left:3px solid var(--s-aut);margin:0 0 10px}
+.stop{border-left-color:var(--rust)}
+.ok b,.stop b{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:18px 0 0}
+.phase p{margin:10px 0 0;font-size:15px}
+.wbar{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.wbar i{height:8px;border-radius:4px;background:var(--line)}
+.wbar i.on{background:var(--teal)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:20px 0 0}
+.seg button{border:none;background:none;border-radius:10px;padding:10px 4px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.stat strong small{font-size:20px;color:var(--muted)}
+input[type=date]{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+
+.howto{background:var(--sun-soft);border-radius:14px;padding:12px 16px;margin:18px 0 0;font-size:15px}
+.subbox{background:var(--bg);border-radius:14px;padding:4px 14px 14px;margin-top:14px}
+#v-programa .chip{padding:8px 14px}
+#v-programa .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+#v-programa .chip[aria-pressed="true"]::before{content:"✓";font-weight:700}
+#v-programa .chip[aria-pressed="false"]::before{content:"+";color:var(--muted);font-weight:700}
+#v-programa .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px #fff}
+
+.rxs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rxs span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.rxs span.on{background:var(--teal-soft);color:var(--teal);border-color:var(--teal-soft)}
+.rxs span::before{content:"🌱 "}
+.sky.j{background:linear-gradient(180deg,#D9F0E4,#9FD3B8)}
+.seg.two{grid-template-columns:1fr 1fr}
+
+.why{background:var(--teal-soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.why b{display:block;font-size:13px;color:var(--teal);margin-bottom:2px}
+.ill{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:0 0 14px;background:var(--bg)}
+.auth{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px 10px;margin-top:20px}
+.auth .field{margin:18px 0}
+.msg{min-height:22px;margin:12px 0 0;font-weight:700;font-size:15px}
+.msg.err{color:var(--rust)}
+.msg.ok{color:var(--teal)}
+.loading{padding:40vh 0 0;text-align:center;color:var(--muted);font-weight:700}
+ul.plain{margin:6px 0 12px;padding-left:20px}ul.plain li{margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="view on" id="v-loading"><div class="loading">Cargando…</div></section>
+  <section class="view" id="v-login"></section>
+  <section class="view" id="v-noacc"></section>
+  <section class="view" id="v-hoy"></section>
+  <section class="view" id="v-programa"></section>
+  <section class="view" id="v-biblioteca"></section>
+  <section class="view" id="v-progreso"></section>
+  <section class="view" id="v-guia"></section>
+</div>
+<nav class="tabs" aria-label="Secciones" style="display:none">
+  <a href="#hoy" data-v="hoy"><span class="ic" aria-hidden="true">☀️</span>Hoy</a>
+  <a href="#programa" data-v="programa"><span class="ic" aria-hidden="true">🧩</span>Mi programa</a>
+  <a href="#biblioteca" data-v="biblioteca"><span class="ic" aria-hidden="true">📚</span>Biblioteca</a>
+  <a href="#progreso" data-v="progreso"><span class="ic" aria-hidden="true">📅</span>Progreso</a>
+  <a href="#guia" data-v="guia"><span class="ic" aria-hidden="true">🧭</span>Guía</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const STAGES = {
+  seg:{n:"Seguridad", c:"var(--s-seg)", d:"Calma, regulación y sentirse a salvo en el cuerpo."},
+  pos:{n:"Postura", c:"var(--s-pos)", d:"Fuerza, equilibrio y control del cuerpo."},
+  com:{n:"Comunicación", c:"var(--s-com)", d:"Mirar, pedir, imitar, turnarse y hablar."},
+  apr:{n:"Aprendizaje", c:"var(--s-apr)", d:"Atención, secuencias, conceptos y memoria."},
+  aut:{n:"Autonomía", c:"var(--s-aut)", d:"Hacer por sí mismo cada vez una parte más."}
+};
+
+const SYS = {
+  prop:"Propiocepción", vest:"Vestibular", tact:"Táctil", viso:"Visomotor",
+  lm:"Línea media", oro:"Oromotor", aud:"Auditivo", olf:"Olfato y gusto"
+};
+
+const LEVELS = {
+  1:{n:"Asistencia total", s:"Tú mueves, colocas y sostienes", d:"Todavía no se sienta o no se desplaza solo. Tú le mueves el cuerpo, le colocas y le sostienes; él o ella siente, mira y responde."},
+  2:{n:"Asistencia parcial", s:"Tú das la ayuda justa", d:"Se sienta, gatea, se pone de pie o camina con apoyo. Tú das solo la ayuda que necesita y la vas retirando."},
+  3:{n:"Movilidad independiente", s:"Tú propones y esperas", d:"Camina solo y se desplaza sin ayuda. Tú propones, modelas y esperas a que lo haga él o ella."}
+};
+
+const MOMENTS = [
+ {id:"despertar", n:"Despertar", t:"Mañana", sky:"m", e:"🌅", d:"Los primeros minutos marcan el tono del día. Empezad despacio y con contacto.", a:[
+  {id:"d1", t:"Buenos días con presión", s:["seg","com"], w:["prop","tact"],
+   L:[
+    ["Boca arriba en la cama, siéntate a su lado y saluda con voz tranquila.","Presiona con las palmas enteras sus brazos y piernas: de los hombros hacia las manos y de las caderas hacia los pies.","Nombra cada parte mientras la presionas.","Espera a que te mire, sonría o se mueva antes de pasar a la siguiente."],
+    ["Sentado en la cama con tu apoyo en la espalda si lo necesita.","Presiona brazos y piernas con las palmas enteras, nombrando cada parte.","Pregunta «¿Ahora cuál?» y espera a que te ofrezca un brazo o una pierna."],
+    ["Sentado en el borde de la cama, sin apoyo.","Presionad juntos: tú una pierna y él o ella la otra, con sus propias manos.","Que te diga o señale qué parte toca ahora."]
+   ],
+   say:"«Buenos días… aquí está tu brazo… y aquí tu mano.»", obs:"¿Se relaja o se tensa con el contacto? Si se tensa, hazlo más lento y más corto.", up:"Pregunta «¿Dónde está tu pie?» y espera a que lo mueva o lo señale."},
+  {id:"d2", t:"Estiramiento de gato", s:["pos"], w:["prop","vest","viso"],
+   L:[
+    ["Boca abajo sobre tu pecho o sobre un cojín firme bajo las axilas.","Enséñale algo que le guste a la altura de sus ojos para que levante la cabeza por sí mismo. No le levantes tú la cabeza.","Aguanta lo que pueda, aunque sean dos segundos, y descansad.","Muévete despacio a un lado y al otro para que siga el juguete con la mirada."],
+    ["Boca abajo apoyado en los antebrazos.","Juguete delante y un poco arriba para que levante la cabeza; cuenta hasta cinco.","Ponle a cuatro patas sujetándole las caderas y balanceaos suave adelante y atrás."],
+    ["A cuatro patas sin ayuda: balanceo adelante y atrás, como un gato que se estira.","Después, de pie, estiraos hacia el techo y bajad las manos al suelo.","Que suba la persiana tirando de la cinta: trabajo pesado para empezar el día."]
+   ],
+   say:"«¡Arriba la cabeza! Mira… uno, dos, tres, cuatro, cinco.»", obs:"Cuánto aguanta con la cabeza levantada y si sigue el juguete con los ojos sin girar todo el cuerpo.", up:"Añade un brazo levantado a cuatro patas, primero uno y luego el otro."},
+  {id:"d3", t:"¿Qué tiempo hace?", s:["com","apr"], w:["viso","tact"],
+   L:[
+    ["En brazos, bien sujeto, acercaos a la ventana.","Abre la persiana despacio y deja que note el cambio de luz.","Nombra una sola cosa: sol, nubes o lluvia.","Lleva su mano al cristal: frío o templado."],
+    ["De pie apoyado en el alféizar o sentado en tu regazo junto a la ventana.","Que te ayude a subir la persiana con tu mano sobre la suya.","Nombra lo que veis y que toque el cristal."],
+    ["Que vaya caminando hasta la ventana y suba la persiana.","Pregunta «¿Sol o lluvia?» y espera cinco segundos.","Al salir de casa, repetid la palabra."]
+   ],
+   say:"«Mira… ¡sol! Hace sol.»", obs:"¿Mira hacia donde señalas o se queda mirando tu dedo?", up:"Que elija la ropa según el tiempo: «Llueve… ¿botas o sandalias?»."}
+ ]},
+
+ {id:"vestirse", n:"Vestirse", t:"Mañana", sky:"m", e:"👕", d:"Cada prenda es una oportunidad de elegir, nombrar y hacer una parte por sí mismo.", a:[
+  {id:"v1", t:"Elige tú", s:["com"], w:["viso"],
+   L:[
+    ["Tumbado o sentado con apoyo, enseña dos prendas separadas, una a cada lado de su cara, a unos 30 cm.","Nombra cada una y espera en silencio cinco segundos.","Acepta la mirada como elección: la que mire más tiempo es la elegida.","Nómbrala y póntela."],
+    ["Sentado con apoyo, enseña dos prendas a la altura de sus ojos.","Espera a que alargue la mano, mire o haga un sonido.","Nombra la elegida y póntela."],
+    ["Deja dos prendas encima de la cama.","Que vaya a por la que quiere y te la traiga.","Que diga el color o la prenda si ya puede."]
+   ],
+   say:"«¿Camiseta roja o azul?… ¡Azul!»", obs:"Cómo elige: con la mirada, con la mano o con la voz.", up:"Tres opciones, o que elija dos prendas que combinen."},
+  {id:"v2", t:"El último paso es tuyo", s:["aut"], w:["prop","tact"],
+   L:[
+    ["Haz tú todo el gesto, con calma y nombrando cada parte.","Al final, pon tu mano sobre la suya y tirad juntos del calcetín o de la manga.","Celébralo como si lo hubiera hecho solo."],
+    ["Sube tú el calcetín hasta el talón y que tire él o ella.","Ayuda solo desde la muñeca si le falta fuerza.","Cada semana, deja un paso más."],
+    ["Que se quite y se ponga una prenda fácil por sí mismo: calcetines, pantalón de goma, gorro.","Tú solo das la pista de palabra o señalas.","Deja los dos últimos pasos de las prendas difíciles."]
+   ],
+   say:"«Casi… ¡tira tú!»", obs:"Qué parte le cuesta más: el agarre, la fuerza o el equilibrio.", up:"Una prenda entera sin ayuda, de principio a fin."},
+  {id:"v3", t:"Cruzar al otro lado", s:["pos","apr"], w:["lm","viso"],
+   L:[
+    ["Tumbado de lado, con la espalda apoyada en un cojín.","Lleva despacio su brazo de arriba por delante del cuerpo, hacia el otro lado, hasta tocar la prenda.","Cambia de lado y repite con el otro brazo.","Nombra dentro y fuera mientras le vistes."],
+    ["Sentado en el suelo; sujétale por las caderas si lo necesita.","Pon la prenda en el lado contrario a la mano que vaya a usar.","Que cruce el brazo por delante del cuerpo para cogerla."],
+    ["Sentado en el suelo sin apoyar la espalda.","Ropa en el lado contrario a la mano dominante.","Que cruce para cogerla y se la ponga; nombrad arriba, abajo, dentro y fuera."]
+   ],
+   say:"«El pie entra… ¡dentro!»", obs:"¿Gira el tronco para cruzar o se cambia la prenda de mano?", up:"Que se vista de pie, apoyado solo en la pared."}
+ ]},
+
+ {id:"comidas", n:"Comidas", t:"Mediodía", sky:"d", e:"🥣", d:"La mesa es el mejor sitio para pedir, esperar y trabajar la boca.", a:[
+  {id:"c1", t:"Labios que limpian la cuchara", s:["com","pos"], w:["oro"], L:[["Sentado con buen apoyo de tronco y cabeza, pies apoyados.","Antes de comer, acaricia con el dedo alrededor de sus labios, de fuera hacia dentro.","Ofrece la cuchara recta y espera a que cierre los labios para retirarla. No la rasques contra los dientes de arriba."],["Sentado en su trona con los pies apoyados.","Ofrece la cuchara y espera a que la limpie con el labio de arriba.","Para beber, prueba un vaso abierto pequeño con poco líquido, sujetándolo tú."],["Que coma solo con la cuchara, limpiándola con los labios en cada bocado.","Que beba de un vaso abierto sin derramar, sujetándolo él o ella."]], say:"«Cierra la boquita… ¡limpia la cuchara!»", obs:"Si cierra los labios sobre la cuchara o usa los dientes para sacar la comida.", up:"Comidas más espesas o el vaso con un poco más de líquido."},
+  {id:"c2", t:"La pausa del «más»", s:["com"], w:["viso"],
+   L:[
+    ["Dale una cucharada pequeña de algo que le encante.","Antes de la siguiente, enseña la cuchara delante de sus ojos y espera.","Cualquier señal vale: abrir la boca, mirarte, mover las manos, un sonido.","Nombra lo que ha hecho y dale la cucharada."],
+    ["Sírvele una cantidad pequeña de algo que le encante.","Cuando lo termine, deja el bote a la vista, sin ofrecerlo.","Espera a que lo pida con la mirada, un gesto o un sonido; dale el modelo y sírvele."],
+    ["Deja el bote fuera de su alcance pero a la vista.","Espera a que lo pida con signo, palabra o yendo a por él.","Dale el modelo con dos palabras."]
+   ],
+   say:"«¿Más? ¡Más compota!»", obs:"Qué forma de pedir usa hoy: mirada, gesto, signo, sonido o palabra.", up:"Espera a que use dos palabras: «más compota»."},
+  {id:"c3", t:"¿Cómo está tu barriga?", s:["seg"], w:["tact"],
+   L:[
+    ["A mitad de la comida, pon su mano en su barriga y haz círculos suaves.","Pregunta con voz suave, sin presionar.","Repite al final, con el mismo gesto."],
+    ["A mitad de la comida, toca tu barriga y la suya.","Pregunta y haz el gesto: frotar la barriga.","Repite al final."],
+    ["Pregunta a mitad y al final de la comida.","Que te enseñe con el gesto o con palabras si quiere más o si ha terminado.","Que lleve su plato a la encimera cuando acabe."]
+   ],
+   say:"«¿Barriga con hambre o barriga llena?»", obs:"Si empieza a anticipar el gesto o a hacerlo él o ella.", up:"Que diga «he terminado» o «más» sin que preguntes."}
+ ]},
+
+ {id:"aseo", n:"Dientes y manos", t:"Mediodía", sky:"d", e:"🪥", d:"Rutinas cortas y repetidas cada día: perfectas para anticipar y para trabajar la boca.", a:[
+  {id:"a1", t:"Enjuagar como un pez", s:["com"], w:["oro"], L:[["Sentado con buen apoyo, con la cabeza ligeramente hacia delante.","Pasa un cepillo de dientes suave y húmedo por el interior de sus mejillas, de atrás hacia delante.","Infla tú las mejillas delante de él o ella y espera a que intente imitarte."],["Que tome un sorbo pequeño de agua y lo mantenga en la boca con los labios cerrados mientras cuentas hasta tres.","Que lo escupa en el lavabo. Usa un vaso de boquilla si se le escapa."],["Que llene las mejillas de agua, la pase de un lado al otro como un pez y la escupa.","Contad cuántos segundos aguanta con las mejillas llenas."]], say:"«¡Mejillas de pez! Uno, dos, tres… ¡fuera!»", obs:"Si cierra los labios para que no se escape el agua.", up:"Pasar el agua de una mejilla a la otra tres veces antes de escupir."},
+  {id:"a2", t:"Cepillado con ritmo", s:["seg"], w:["oro","tact","aud"],
+   L:[
+    ["Recostado con la cabeza bien apoyada en tu brazo o tu regazo.","Avisa antes de empezar y toca primero sus mejillas por fuera.","Cepilla dientes, encías y lengua contando en voz alta, siempre en el mismo orden."],
+    ["Sentado o de pie con apoyo.","Que sujete el cepillo y tú le guíes la mano.","Contad en voz alta: arriba, abajo, lengua."],
+    ["Que se cepille solo mientras contáis juntos.","Tú repasas al final.","Que eche la pasta (poca) y aclare el cepillo."]
+   ],
+   say:"«Arriba… uno, dos, tres. Abajo… uno, dos, tres.»", obs:"Si lo tolera, si hay arcadas o si aparta la cara.", up:"Que cuente él o ella mientras se cepilla."},
+  {id:"a3", t:"Manos en orden", s:["aut","apr"], w:["tact","lm"],
+   L:[
+    ["En brazos o sentado junto al lavabo.","Siempre la misma secuencia: agua, jabón, frotar, aclarar, secar.","Frota sus manos entre las tuyas con firmeza y cantad la misma canción cada vez."],
+    ["De pie en un escalón con tu apoyo en la cadera.","Que frote las manos juntas; tú le ayudas solo a abrir el grifo y a coger jabón.","Puedes pegar fotos de cada paso junto al lavabo."],
+    ["Que haga la secuencia solo.","Para antes de un paso y deja que lo recuerde.","Que seque las manos y cuelgue la toalla."]
+   ],
+   say:"«Agua… jabón… frota, frota… ¡a secar!»", obs:"¿Anticipa el paso siguiente sin que se lo digas?", up:"Que te dé las instrucciones a ti."}
+ ]},
+
+ {id:"cocina", n:"Cocinar juntos", t:"Tarde", sky:"t", e:"🍋", d:"La cocina tiene fuerza, olores, cantidades y secuencias. Todo a la vez.", a:[
+  {id:"k1", t:"Ayudante con fuerza", s:["pos","seg"], w:["prop"], L:[["Sentado en su trona junto a ti, con buen apoyo.","Pon en su mano una cuchara de madera gruesa, con tu mano encima, y removed juntos una masa espesa sin gluten (de harina de arroz o de almendra).","Que note el esfuerzo de remover."],["Sentado o de pie apoyado en la encimera.","Que remueva una masa espesa sin gluten (de harina de arroz o de almendra) con la cuchara de madera; tú sujetas el bol.","Cambiad de mano a mitad."],["Que remueva solo una masa espesa sin gluten con la cuchara de madera.","Que pase la masa al molde con la cuchara."]], say:"«¡Qué fuerte! Remueve, remueve.»", obs:"Si sujeta la cuchara con toda la mano y aguanta el esfuerzo.", up:"Una masa más espesa o remover con la otra mano."},
+  {id:"k2", t:"Lavar y contar", s:["apr"], w:["tact","viso"],
+   L:[
+    ["Con un barreño de agua templada delante, sumerge sus manos con las tuyas.","Pon una pieza de fruta en su mano y nombradla.","Llevadla juntos al cuenco contando en voz alta."],
+    ["Barreño con agua y fruta.","Que saque las piezas de una en una; ayuda solo a soltarlas.","Contad mientras las pone en el cuenco."],
+    ["Que lave y saque la fruta solo.","Contad juntos; señala tú cada pieza.","Separadlas por colores o por tamaños."]
+   ],
+   say:"«Una manzana… dos manzanas… ¡tres!»", obs:"Si sigue tu dedo con la mirada al contar.", up:"Que reparta: una fruta para cada persona de la casa."},
+  {id:"k3", t:"Huele y adivina", s:["com","seg"], w:["olf"],
+   L:[
+    ["Elige dos olores muy distintos, como limón y canela.","Acerca uno despacio, sin tocarle la cara, y nómbralo.","Observa su cara y nombra lo que ves: le gusta o no le gusta."],
+    ["Dale a oler uno y nómbralo.","Escóndelo y ofrécele los dos: ¿cuál es?","Acepta que mire o toque el correcto."],
+    ["Tres olores distintos.","Que huela, adivine y diga o señale la foto del correcto.","Que te los dé a oler a ti."]
+   ],
+   say:"«Huele… ¡limón! Limón ácido.»", obs:"Su cara: le gusta, le extraña, lo rechaza.", up:"Que diga si le gusta o no le gusta."}
+ ]},
+
+ {id:"casa", n:"Tareas de casa", t:"Tarde", sky:"t", e:"🧺", d:"Lo que tú tienes que hacer igualmente, hecho juntos.", a:[
+  {id:"h1", t:"Poner la mesa", s:["aut","apr"], w:["viso","lm"],
+   L:[
+    ["Sentado a la mesa con buen apoyo.","Pon cada plato en su mano y llevadlo juntos a cada sitio.","Nombra a quién le toca cada uno."],
+    ["Que lleve una cuchara cada vez, caminando de tu mano o en su andador.","Que la ponga en cada sitio.","Nombra a quién le toca."],
+    ["Dale un plato, un vaso y una cuchara por persona.","Que ponga uno en cada sitio.","Que cuente si hay los mismos platos que personas."]
+   ],
+   say:"«Uno para papá… uno para ti.»", obs:"Si reparte uno por sitio o lo amontona todo.", up:"Añadir servilleta y tenedor."},
+  {id:"h2", t:"Calcetines parejas", s:["apr"], w:["viso","tact"],
+   L:[
+    ["Sentado con apoyo, enseña dos calcetines iguales y uno distinto.","Toca con su mano los iguales y nómbralos.","Deja que los mire y los toque."],
+    ["Montón de calcetines limpios, pocos y muy distintos.","Coge uno y pregunta dónde está su pareja.","Que lo busque; ayuda señalando."],
+    ["Montón grande de calcetines.","Que haga todas las parejas que pueda.","Que las lleve al cajón de cada persona."]
+   ],
+   say:"«¿Dónde está su pareja? ¡Iguales!»", obs:"Si compara mirando o los coge al azar.", up:"Pares más parecidos entre sí."},
+  {id:"h3", t:"La cesta pesada", s:["pos","seg"], w:["prop","vest"],
+   L:[
+    ["Sentado dentro de la cesta de la ropa vacía, con un cojín en la espalda.","Arrastra la cesta despacio por el pasillo.","Para y sigue: que note el arranque y la parada."],
+    ["De rodillas o de pie, que empuje la cesta con tus manos sobre las suyas.","Jugad a parar y seguir."],
+    ["Que empuje la cesta solo por el pasillo.","Que lleve los cojines de un sitio a otro.","Jugad a parar y seguir mientras empuja."]
+   ],
+   say:"«Empuja fuerte… ¡para! Y… ¡sigue!»", obs:"Su postura y su cara: ¿disfruta del movimiento o se asusta?", up:"Más peso o una pequeña cuesta."}
+ ]},
+
+ {id:"super", n:"Súper y recados", t:"Tarde", sky:"t", e:"🛒", d:"Salir de casa no es tiempo perdido. Es aprendizaje con gente, ruido y cosas reales.", a:[
+  {id:"s1", t:"Lista con fotos", s:["com","apr"], w:["viso"],
+   L:[
+    ["Antes de salir, enseña tres fotos de lo que vais a comprar.","En el súper, coge el producto y ponlo junto a la foto delante de sus ojos.","Nombra los dos: «¡Igual!»."],
+    ["Lista con tres fotos.","Que busque el producto en la estantería con la mirada o señalando.","Tachadlo juntos."],
+    ["Lista con tres fotos.","Que busque y coja cada producto.","Que lo tache."]
+   ],
+   say:"«Buscamos… ¡plátanos! Ya está.»", obs:"Si reconoce en la estantería lo que ve en la foto.", up:"Cinco productos en lugar de tres."},
+  {id:"s2", t:"La bolsa de la compra", s:["pos","aut"], w:["prop"], L:[["Sentado en el carrito o en su silla de paseo, con buen apoyo.","Pon en su regazo un paquete ligero y que lo sujete con las dos manos hasta la caja."],["Que lleve una bolsa pequeña con uno o dos productos, de tu mano.","Paraos a mitad para cambiarla de mano."],["Que lleve su propia bolsa con los productos más pesados hasta el coche.","Que la deje él o ella en el maletero."]], say:"«¡Qué fuerza! Tú llevas las manzanas.»", obs:"Si camina recto con el peso o se inclina hacia un lado.", up:"Una bolsa en cada mano, con un peso parecido."},
+  {id:"s3", t:"Pagar en la caja", s:["aut","com"], w:["viso"], L:[["En la caja, pon la tarjeta o la moneda en su mano con la tuya encima.","Acercad la mano juntos al datáfono o a la mano de la cajera y soltadla."],["Que entregue la tarjeta o el dinero; tú le ayudas solo a soltarlo.","Que recoja el ticket."],["Que pague él o ella, recoja el ticket y lo guarde.","Que diga «gracias» al terminar."]], say:"«Le damos el dinero… ¡y el ticket para nosotros!»", obs:"Si suelta el objeto en la mano de la otra persona o lo deja caer.", up:"Que cuente las monedas antes de pagar."}
+ ]},
+
+ {id:"coche", n:"Coche y trayectos", t:"Tarde", sky:"t", e:"🚗", d:"Tiempo sentado y sin pantallas: ideal para escuchar, cantar y anticipar.", a:[
+  {id:"r1", t:"¿Qué suena?", s:["com","apr"], w:["aud"], L:[["Cuando suene algo fuera (un claxon, una sirena, un perro), deja de hablar.","Nombra el sonido con una palabra y cara de sorpresa.","Observa si gira la cabeza hacia el sonido."],["Cuando suene algo, pregunta «¿qué suena?» y espera.","Acepta un gesto, un sonido o una palabra, y dale tú el nombre."],["Jugad a adivinar sonidos con los ojos cerrados.","Que imite un sonido y tú adivines qué es."]], say:"«¡Pi, pi! ¿Qué suena? ¡Un coche!»", obs:"Si busca de dónde viene el sonido.", up:"Que diga si el sonido está cerca o lejos."},
+  {id:"r2", t:"Canción con hueco", s:["com","apr"], w:["aud"],
+   L:[
+    ["Cantad una canción que conozca bien, siempre la misma en el coche.","Para antes de la última palabra de una frase.","Espera cinco segundos: una sonrisa, un movimiento o un sonido cuenta."],
+    ["Para antes de la última palabra de una frase.","Espera cinco segundos mirándole con cara de expectación."],
+    ["Dos huecos por canción.","Que elija la canción y que cante una frase entera."]
+   ],
+   say:"«Los pollitos dicen pío, pío…»", obs:"Cualquier intento de rellenar el hueco: sonido, gesto o palabra.", up:"Que deje él o ella el hueco para ti."},
+  {id:"r3", t:"Primero y luego", s:["seg","apr"], w:["aud","viso"],
+   L:[
+    ["Al subirle, enseña una foto o un objeto de adónde vais.","Usa siempre la misma fórmula: primero, luego.","Repítelo al llegar, con el mismo objeto."],
+    ["Al subir, anticipa adónde vais con la fórmula primero, luego.","Repítelo al llegar."],
+    ["Que te diga o señale adónde vais.","Pregúntale qué haréis después."]
+   ],
+   say:"«Primero coche… luego parque.»", obs:"Si las transiciones le cuestan menos con el aviso.", up:"Tres pasos: primero, luego, al final."}
+ ]},
+
+ {id:"parque", n:"Parque y paseo", t:"Tarde", sky:"t", e:"🛝", d:"Moverse, esperar turno y descubrir texturas, todo en un mismo sitio.", a:[
+  {id:"p1", t:"Columpio y espera", s:["seg","com"], w:["vest"],
+   L:[
+    ["En tu regazo, sentados juntos en el columpio, o en un columpio de cesta con buen apoyo.","Balanceo lento y corto, tres veces.","Para y espera mirándole: ¿pide más con el cuerpo, la cara o la voz?"],
+    ["Columpio de bebé, con tu mano cerca.","Empuja tres veces, para y espera a que lo pida."],
+    ["Columpio normal.","Empuja tres veces, para y espera.","Pregunta «¿Rápido o despacio?»."]
+   ],
+   say:"«Preparados… listos…»", obs:"Si anticipa el «¡ya!» con el cuerpo o la voz. Si se marea o se pone pálido, parad.", up:"Que se impulse con las piernas."},
+  {id:"p2", t:"Trepa y baja", s:["pos"], w:["prop","vest"], L:[["Siéntale en el primer escalón del tobogán, con tu cuerpo detrás.","Pon sus manos en la barandilla y ayúdale a subir un escalón cada vez.","Bajad juntos por el tobogán, en tu regazo."],["Que suba las escaleras del tobogán agarrado a la barandilla, con tus manos cerca de sus caderas.","Que se tire sentado, con tu mano cerca."],["Que suba solo por las escaleras o por la red de trepar, agarrándose con fuerza.","Que baje por el tobogán y vuelva a subir."]], say:"«¡Arriba, arriba! Agárrate fuerte.»", obs:"Si se agarra con fuerza y alterna los pies al subir.", up:"Trepar por una red o un muro de escalada infantil."},
+  {id:"p3", t:"Recolectores", s:["apr"], w:["tact","viso"],
+   L:[
+    ["Pon en sus manos una hoja, una piedra y un palo, de uno en uno.","Nombra cómo es cada uno: liso, rugoso, suave.","Observa qué sostiene más tiempo."],
+    ["Recoged juntos hojas, piedras y palos.","Separadlos en grandes y pequeños con tu ayuda."],
+    ["Que recoja solo hojas, piedras y palos.","Que los separe en grandes y pequeños.","Contadlos."]
+   ],
+   say:"«Esta hoja es grande… esta es pequeña.»", obs:"Qué texturas busca y cuáles evita.", up:"Ordenarlos de pequeño a grande."}
+ ]},
+
+ {id:"bano", n:"Baño", t:"Noche", sky:"n", e:"🛁", d:"Agua templada, presión y palabras: el baño prepara el cuerpo para dormir.", a:[
+  {id:"b1", t:"Lleno y vacío", s:["apr"], w:["viso","tact"],
+   L:[
+    ["Con su asiento de baño y tu mano siempre en él.","Llena un vaso y viértelo despacio sobre su mano o su barriga.","Nombra lleno, vacío, mucho y poco."],
+    ["Vasos de distintos tamaños.","Llenad y vaciad juntos; tú sujetas el vaso grande."],
+    ["Que llene y vacíe solo.","Que vierta de un vaso a otro sin derramar."]
+   ],
+   say:"«Lleno… ¡vacío!»", obs:"Si sigue el chorro con la mirada o repite el juego.", up:"Que llene hasta la mitad cuando se lo pidas."},
+  {id:"b2", t:"Patadas de rana", s:["pos","seg"], w:["prop","tact"], L:[["En su asiento de baño, con tu mano siempre en él.","Mueve tú sus piernas despacio, doblando y estirando, para que salpique un poco."],["Sentado o recostado con apoyo, que patalee para hacer olas mientras cuentas las patadas.","Primero una pierna, luego la otra."],["Que haga patadas de rana: doblar las dos rodillas y estirarlas a la vez.","Que haga olas grandes y pequeñas cuando se lo pidas."]], say:"«¡Patada de rana! Una… dos…»", obs:"Si mueve las dos piernas por igual.", up:"Alternar patadas rápidas y lentas."},
+  {id:"b3", t:"Toalla sándwich", s:["seg"], w:["prop","tact"],
+   L:[
+    ["Al salir, envuélvele bien con la toalla, dejando la cabeza fuera.","Presiona suave y firme por encima, de los hombros a los pies.","Quedaos así unos segundos, respirando despacio."],
+    ["Envuélvele y presiona por encima.","Que pida «más» o «ya» con un gesto."],
+    ["Envuélvele y presiona.","Que se seque solo una parte: brazos, piernas, pelo."]
+   ],
+   say:"«Te envuelvo… ¡sándwich!»", obs:"Si se calma o pide más.", up:"Que se envuelva solo y tú solo aprietas."}
+ ]},
+
+ {id:"dormir", n:"Antes de dormir", t:"Noche", sky:"n", e:"🌙", d:"Bajar el ritmo y recordar el día juntos.", a:[
+  {id:"z1", t:"Cuento con linterna", s:["apr","com"], w:["viso"], L:[["Recostado contra ti, con poca luz y un libro de imágenes grandes.","Ilumina un dibujo con una linterna suave y nómbralo.","Mueve la luz despacio al siguiente dibujo para que la siga con los ojos."],["Ilumina un dibujo y pregunta «¿qué es?».","Que señale lo que ilumina o te pida con un gesto que ilumines otro."],["Que lleve él o ella la linterna y busque lo que le pidas: «¿dónde está el gato?».","Turnaos."]], say:"«La luz busca… ¡el gato!»", obs:"Si sigue la luz con los ojos de un dibujo a otro.", up:"Buscar cosas pequeñas en dibujos con muchos detalles."},
+  {id:"z2", t:"El resumen del día", s:["apr","com"], w:["viso"],
+   L:[
+    ["Busca dos fotos del día en el móvil.","Enséñalas una a una y nombra lo que hicisteis.","Observa si sonríe o se fija más en alguna."],
+    ["Dos o tres fotos del día.","Miradlas juntos y nombra lo que hicisteis.","Que elija con la mirada o la mano cuál le gustó más."],
+    ["Tres fotos del día.","Que las ordene: primero, después.","Que te cuente qué hizo."]
+   ],
+   say:"«Hoy… ¡parque! Y después… ¡baño!»", obs:"Si reconoce lo que ha hecho en las fotos.", up:"Que diga qué hará mañana."},
+  {id:"z3", t:"Respirar con el osito", s:["seg"], w:["prop","tact"],
+   L:[
+    ["Boca arriba, con tu mano tranquila sobre su barriga.","Respira tú despacio y en voz alta cerca de él o ella.","Tres o cuatro respiraciones bastan."],
+    ["Boca arriba, con un peluche sobre la barriga.","Mirad cómo sube y baja."],
+    ["Que ponga el peluche él o ella.","Contad juntos al soltar el aire."]
+   ],
+   say:"«Sube el osito… baja el osito.»", obs:"Si su respiración se hace más lenta.", up:"Que te enseñe a respirar con el osito."}
+ ]},
+
+ {id:"fiesta", n:"Días de fiesta", t:"Celebraciones", sky:"f", e:"🎉", d:"Visitas, ruido y mesas largas: cumpleaños, fiestas y reuniones familiares.", a:[
+  {id:"f1", t:"Rincón de calma", s:["seg"], w:["prop","aud"],
+   L:[
+    ["Antes de que lleguen las visitas, prepara un sitio tranquilo: una manta, poca luz, su juguete favorito.","Cada cierto tiempo, llévale allí aunque esté bien. Presión suave en brazos y piernas.","Cinco minutos y volvéis a la fiesta."],
+    ["Prepara el rincón y enséñaselo antes de la fiesta.","Si ves señales de cansancio, llévale de la mano y quedaos juntos unos minutos con presión o un abrazo firme."],
+    ["Enséñale el rincón y acordad una señal para pedirlo.","Que vaya él o ella cuando lo necesite.","Celébralo cuando lo pida."]
+   ],
+   say:"«Mucho ruido… vamos a la calma.»", obs:"Qué señales aparecen antes de desregularse: frotarse los ojos, taparse los oídos, quedarse quieto, morder.", up:"Que pida el rincón antes de que llegue la desregulación."},
+  {id:"f2", t:"Hola, abuela", s:["com"], w:["viso","aud"],
+   L:[
+    ["Antes de la fiesta, enseña fotos de quién va a venir y nombra a cada persona.","Cuando llegue alguien, deja que lo mire desde tus brazos antes de pasarle.","Nadie le coge sin que tú lo veas tranquilo."],
+    ["Fotos de los invitados antes de la fiesta.","Al llegar cada uno, saluda tú con gesto y palabra y espera a que lo intente."],
+    ["Fotos de los invitados.","Que reciba en la puerta y salude.","Que te diga quién falta por llegar."]
+   ],
+   say:"«¡Ha llegado la abuela! Hola, abuela.»", obs:"Con quién se siente cómodo y con quién necesita más tiempo.", up:"Que ofrezca algo a cada invitado: una servilleta, un aperitivo."},
+  {id:"f3", t:"El camarero", s:["pos","aut"], w:["prop","viso"], L:[["Sentado a la mesa con buen apoyo.","Pon en sus manos una bandeja ligera con un vaso de plástico vacío, con tus manos debajo, y llevadla juntos a la persona de al lado."],["Que lleve una bandeja con un vaso de plástico vacío hasta un invitado, de tu mano."],["Que lleve la bandeja con vasos de plástico o servilletas a cada invitado sin que se caiga nada.","Que pregunte «¿quieres?» con un gesto o una palabra."]], say:"«Aquí llega el camarero… ¿quieres?»", obs:"Si mantiene la bandeja recta mientras camina.", up:"Un vaso con un poco de agua."}
+ ]}
+];
+
+const REFLEXES = [
+ {id:"moro", n:"Moro", d:"Juegos de calma, presión profunda y sorpresas que se anuncian, para que el cuerpo aprenda que el movimiento y los cambios son seguros."},
+ {id:"atnr", n:"ATNR", d:"Juegos para cruzar la línea media y separar lo que hacen la cabeza, los ojos y las manos."},
+ {id:"tlr", n:"TLR", d:"Juegos de mirar arriba y abajo, rodar y cambiar de postura, para el equilibrio y la orientación del cuerpo."},
+ {id:"galant", n:"Galán espinal", d:"Juegos con contacto en la espalda y arrastrarse, para que el cuerpo tolere el tacto en la cintura y pueda estar más quieto."},
+ {id:"stnr", n:"STNR", d:"Juegos a cuatro patas y de empujar, para que la parte de arriba y la de abajo del cuerpo trabajen por separado."},
+ {id:"landau", n:"Landau", d:"Juegos boca abajo que invitan a estirar cabeza, espalda y piernas contra la gravedad."},
+ {id:"frontal", n:"Liberación frontal", d:"Juegos de boca y cara: soplar, morder, hacer muecas y sentir los labios y la lengua."},
+ {id:"agarre", n:"Agarre", d:"Juegos de manos: apretar, pellizcar, colgar y soltar, para la fuerza y la precisión."}
+];
+
+/* reflejos que trabaja cada actividad cotidiana */
+const RTAG = {
+ d1:["moro"], d2:["stnr","landau","tlr"], v2:["agarre"], v3:["atnr"],
+ c1:["frontal"], a1:["frontal"], a2:["frontal"],
+ k1:["agarre"], k2:["agarre"], p1:["moro","tlr"], p2:["agarre"], p3:["agarre"], b3:["moro"]
+};
+/* por qué cada actividad trabaja esos reflejos */
+const WHY = {
+ n1:"Con el ATNR activo, girar la cabeza hace que se estire el brazo de ese lado. Aquí la cabeza sigue un objeto mientras las manos se quedan quietas sujetando el tesoro: cabeza y brazos aprenden a moverse por separado.",
+ n2:"Golpear un objetivo que está al otro lado del cuerpo obliga a cruzar la línea media con la mano mientras los ojos apuntan.",
+ n3:"La postura del ATNR es la del esgrimista: cabeza hacia un lado y brazo estirado hacia ese mismo lado. Aquí se juega a hacer justo lo contrario, para que el cuerpo pueda separar las dos cosas.",
+ n4:"Boca arriba, llevar a la vez la cabeza hacia el pecho y los pies hacia arriba es la postura de flexión que madura cuando el TLR se integra.",
+ n5:"El TLR desordena el equilibrio cada vez que la cabeza cambia de posición. Mantener la cabeza recta mientras el cuerpo se mueve, y después agacharse con control, ayuda a que la cabeza deje de arrastrar al resto del cuerpo.",
+ n6:"Pasar por debajo de algo obliga a llevar la cabeza hacia delante, y pasar por encima, a levantarla, mientras el cuerpo se desplaza: es el cambio de posición de la cabeza en movimiento que organiza el TLR.",
+ n7:"Con el STNR activo, al mirar arriba los brazos se estiran y las piernas se doblan, y al mirar abajo pasa lo contrario. Aquí la cabeza se mueve arriba y abajo mientras brazos y piernas se mantienen quietos como las patas de una mesa.",
+ n8:"Caminar como un oso, con manos y pies, y como un cangrejo, boca arriba, obliga a brazos y piernas a sostener el cuerpo cada uno por su cuenta, en posturas que el STNR dificulta.",
+ n9:"Con el STNR activo, pasar la mirada de arriba a abajo estando sentado cambia el tono de brazos y piernas; por eso a estos niños les cuesta copiar de la pizarra o se apoyan en la mesa. Aquí se practica justo ese cambio de mirada, sentado.",
+ n10:"Aspirar con una pajita para levantar un papelito obliga a cerrar los labios con fuerza y a controlar la succión de forma voluntaria.",
+ n11:"Morder y masticar con las muelas de un lado y del otro mueve la mandíbula y la lengua hacia los lados, un movimiento que madura cuando los reflejos de la boca se integran.",
+ n12:"Buscar la compota con la lengua por arriba, por abajo y por las comisuras trabaja la movilidad de la lengua, que necesita para comer y para articular.",
+ n13:"Un balanceo que crece y se calma de forma anunciada enseña al cuerpo que el movimiento inesperado es seguro. Agarrar tus pulgares mientras tanto ayuda: el reflejo de agarre de la mano calma el Moro.",
+ n14:"Los ruidos fuertes y repentinos disparan el Moro. Aquí los sonidos llegan anunciados, primero flojos y luego más fuertes, y el niño decide el volumen, para que el sistema de alerta aprenda a no saltar.",
+ n15:"El movimiento vertical, arriba y abajo, es información vestibular muy intensa. Hacerlo despacio, por pisos y con paradas que el niño espera, le enseña que subir y bajar es seguro.",
+ n16:"El Galán hace que la cadera se arquee hacia un lado cuando se toca la cintura. Mover la cadera a un lado y al otro a propósito, con algo que roza la parte baja de la espalda, convierte ese movimiento automático en voluntario.",
+ n17:"El contacto continuo de toda la espalda con la de otra persona, mientras el tronco gira, ayuda a que el cuerpo tolere el tacto en la zona lumbar sin reaccionar.",
+ n18:"Levantar la cadera boca arriba activa la parte baja de la espalda y las caderas, la zona que controla el Galán, y el contacto de tus manos ahí ayuda a tolerar el tacto.",
+ n19:"Boca abajo, levantar cabeza y pecho para alcanzar algo delante trabaja la extensión de cuello y espalda contra la gravedad, la postura que madura con el Landau.",
+ n20:"Desplazarse boca abajo sobre una superficie con ruedas, con la cabeza levantada y empujando con los brazos, es una actividad clásica de la integración sensorial de Ayres: trabaja la extensión de todo el cuerpo y da información de movimiento.",
+ n21:"Lanzar una pelota rodando con las dos manos estando boca abajo obliga a mantener cabeza y pecho levantados mientras los brazos trabajan, y apuntar añade el control de la mirada.",
+ n22:"Colgarse exige mantener el agarre con el peso del cuerpo, y soltar al llegar al suelo trabaja la otra mitad: abrir la mano cuando él o ella decide.",
+ n23:"Apretar una esponja empapada y soltarla trabaja el ciclo completo de agarrar y soltar, que es lo que más cuesta cuando el reflejo de agarre no está integrado.",
+ d1:"La presión profunda con la palma entera ayuda a que el cuerpo salga del estado de alerta que mantiene el Moro.",
+ d2:"A cuatro patas y boca abajo con la cabeza levantada: separa la parte de arriba y la de abajo del cuerpo (STNR) y extiende cabeza y espalda contra la gravedad (Landau, TLR).",
+ v2:"Tirar del calcetín o de la manga obliga a cerrar la mano con fuerza y mantener el agarre.",
+ v3:"La mano tiene que cruzar por delante del cuerpo hasta el otro lado: es justo lo que le cuesta a un niño con el ATNR activo.",
+ c1:"Cerrar los labios para retirar la comida de la cuchara y beber de un vaso abierto trabaja la fuerza y el control de los labios.",
+ a1:"Mantener el agua con los labios cerrados y moverla de una mejilla a otra trabaja labios, mejillas y lengua de forma voluntaria.",
+ a2:"El cepillado da información a la boca y la lengua y ayuda a tolerar el contacto dentro de la boca.",
+ k1:"Remover una masa espesa con una cuchara gruesa exige apretar con toda la mano y mantener la fuerza.",
+ k2:"Coger cada fruta del agua y soltarla en el cuenco trabaja agarrar y soltar.",
+ p1:"El balanceo controlado, con pausas que se anuncian, da información de movimiento sin sobresalto (Moro) y cambia la posición de la cabeza en el espacio (TLR).",
+ p2:"Subir agarrado a la barandilla o a la red exige mantener el agarre mientras el cuerpo se mueve.",
+ p3:"Coger hojas, piedras y palos pequeños trabaja la pinza y el agarre fino.",
+ b3:"La presión firme y envolvente de la toalla ayuda a calmar el sistema de alerta.",
+ j1:"Caer hacia atrás de forma controlada y anunciada es justo el movimiento que dispara el Moro, pero sin sorpresa: el cuerpo aprende que es seguro.",
+ j2:"La presión profunda y uniforme por todo el cuerpo ayuda a salir del estado de alerta.",
+ j3:"Dibujar el ocho tumbado obliga a cruzar la línea media una y otra vez mientras los ojos siguen a la mano.",
+ j4:"Cada pez se coge con la mano de un lado y cruza hasta el cubo del otro: cruce de la línea media y giro del tronco.",
+ j5:"Rodar cambia la posición de la cabeza respecto a la gravedad (TLR), y la manta da presión envolvente que calma (Moro).",
+ j6:"Mirar arriba y abajo mueve la cabeza hacia delante y hacia atrás manteniendo el equilibrio, que es lo que organiza el TLR.",
+ j7:"El contacto en la espalda, también a los lados de la cintura, es el estímulo que dispara el Galán; repetirlo en juego ayuda a tolerarlo.",
+ j8:"Arrastrarse boca abajo con la cabeza levantada extiende cuello y espalda contra la gravedad.",
+ j9:"Gatear obliga a que brazos y piernas trabajen por separado, que es lo que el STNR dificulta.",
+ j10:"Sostener el peso con los brazos estirados mientras las piernas están sujetas separa la parte de arriba y la de abajo del cuerpo.",
+ j11:"Boca abajo, levantar a la vez cabeza, brazos y piernas es la postura que madura con el Landau.",
+ j12:"Mantener la cabeza levantada boca abajo, apoyado en los antebrazos, trabaja la extensión de cuello y espalda.",
+ j13:"Soplar con los labios cerrados trabaja la musculatura de la boca.",
+ j14:"Imitar muecas mueve labios, lengua y mejillas de forma voluntaria.",
+ j15:"Apretar y pellizcar la masa trabaja la fuerza de la mano y, poco a poco, la pinza.",
+ j16:"Mantener el agarre mientras se tira, y soltar a la orden, trabaja el control voluntario de la mano.",
+ j17:"Abrir una pinza exige apretar con el pulgar y los dedos.",
+ j18:"Mover brazos y piernas boca arriba hace que la parte baja de la espalda roce el suelo de forma continua.",
+ j19:"La pelota rodando a los lados de la parte baja de la espalda es el estímulo que dispara el Galán, dado de forma suave y predecible."
+};
+MOMENTS.forEach(m => m.a.forEach(a => { a.r = RTAG[a.id] || []; }));
+/* actividades retiradas */
+MOMENTS.forEach(m => { m.a = m.a.filter(a => !['r3','z2'].includes(a.id)); });
+/* ilustraciones disponibles (img/<id>.webp) */
+const IMGS = new Set('j3 j4 j5 j6 j8 j9 j10 j11 j13 j14 j15 j16 j17 j18 j19 n1 n3 n4 n5 a1 a2 a3 b1 b2 b3 c1 c2 c3 d1 d2 d3 f1 f2 f3 h1 h2 h3 j1 k1 k2 k3 n2 n6 n7 n8 n9 n10 n11 n12 n13 n14 n15 n16 n17 n18 n19 n20 n21 n22 n23 p1 p2 p3 r1 r2 s1 s2 s3 v1 v2 v3 z1 z3'.split(' '));
+
+MOMENTS.unshift({id:"juego", n:"Ratos de juego", t:"Cuando queráis", sky:"j", e:"🧸", d:"Juegos cortos, de 5 a 10 minutos, para trabajar los reflejos jugando. En el suelo, en la cama o en el salón.", a:[
+ {id:"j1", t:"Sorpresa anunciada", r:["moro"], s:["seg"], w:["vest","prop"],
+  L:[
+   ["En tus brazos, bien sujeto por la nuca y la espalda.","Cuenta despacio «tres, dos, uno…» mirándole.","Al «¡ya!», inclínate hacia atrás un poco y despacio, y vuelve.","Repite tres veces, siempre con la misma cuenta, para que aprenda a anticipar."],
+   ["Sentado sobre un cojín, delante de otro cojín grande o del sofá.","Sujeta sus manos o su espalda y cuenta «tres, dos, uno…».","Al «¡ya!», acompáñale despacio hacia atrás hasta que apoye la espalda en el cojín.","Que te pida «otra vez» con un gesto o una palabra."],
+   ["De pie, de espaldas a la cama, cerca del borde.","Cuenta atrás juntos.","Al «¡ya!», que se deje caer hacia atrás sobre la cama. Tú siempre cerca.","Turnaos: ahora cuenta él o ella y te dejas caer tú."]
+  ],
+  say:"«Tres… dos… uno… ¡ya!»", obs:"Si se tensa o se ríe. Con el tiempo debería anticipar el «¡ya!» con todo el cuerpo relajado.", up:"Que sea él o ella quien haga la cuenta atrás y decida cuándo."},
+ {id:"j3", t:"Ochos en la espuma", r:["atnr"], s:["apr","pos"], w:["lm","viso","tact"],
+  L:[
+   ["Recostado con apoyo, con una bandeja de espuma de afeitar, compota de manzana o arena delante.","Coge su mano con la tuya y dibujad juntos un ocho tumbado grande (∞), cruzando de un lado a otro.","Que sus ojos sigan la mano. No le gires tú la cabeza."],
+   ["Sentado con apoyo, con la bandeja justo delante del ombligo.","Que dibuje el ocho con el dedo; tú le guías desde el codo solo si hace falta.","Primero con una mano, después con la otra."],
+   ["Que dibuje ochos tumbados grandes con cada mano y luego con las dos juntas.","Después, que limpie la mesa con un trapo haciendo ochos.","Cantad mientras: una vuelta por cada palabra."]
+  ],
+  say:"«Por arriba… cruzamos… por abajo…»", obs:"Si al llegar al centro se para, cambia de mano o gira el tronco en lugar de cruzar.", up:"Ochos más grandes, o con los ojos siguiendo un coche que se mueve por el ocho."},
+ {id:"j4", t:"Pescar al otro lado", r:["atnr"], s:["apr","aut"], w:["lm","viso"],
+  L:[
+   ["Tumbado de lado o recostado con apoyo.","Pon un juguete en una mano y llévala despacio por delante del cuerpo hasta soltarlo en un cubo al otro lado.","Cambiad de mano y de lado."],
+   ["Sentado en el suelo, con los «peces» (pelotas, tapones) a un lado y el cubo al otro.","Que coja cada pez con la mano de ese lado y lo cruce hasta el cubo.","Si cambia de mano en el centro, ofrécele el cubo un poco más lejos."],
+   ["De rodillas o de pie, con los peces repartidos por el suelo a un lado.","Que los pesque con una caña de juguete o una cuchara y los lleve al cubo del otro lado.","Contad los peces al terminar."]
+  ],
+  say:"«Pesco aquí… ¡y al cubo!»", obs:"Si cruza la mano al otro lado o se pasa el pez de una mano a otra.", up:"Cubo detrás, a un lado, para que gire el tronco."},
+ {id:"j5", t:"El burrito", r:["tlr","moro"], s:["seg","pos"], w:["vest","prop","tact"],
+  L:[
+   ["Boca arriba sobre una manta, con la cabeza siempre fuera.","Enróllale despacio en la manta: «¡un burrito!».","Haz rodar el burrito despacio una vuelta y desenrolla."],
+   ["Que se tumbe en el borde de la manta.","Ayúdale a rodar desde la cadera mientras se enrolla.","Al desenrollar, que ruede él o ella con tu ayuda."],
+   ["Que se enrolle solo y ruede por la alfombra.","Rodad hacia un juguete y volved.","Que se desenrolle solo."]
+  ],
+  say:"«Enrollo, enrollo… ¡burrito listo!»", obs:"Si se marea, se tensa o lo disfruta. Si se marea, menos vueltas y más despacio.", up:"Rodar por una pequeña rampa de cojines o por el césped."},
+ {id:"j6", t:"Estrellas y tesoros", r:["tlr"], s:["apr","pos"], w:["viso","vest"],
+  L:[
+   ["Boca arriba, con un juguete con luz suave o colores vivos.","Súbelo despacio hacia arriba y bájalo hacia sus pies: que lo siga con los ojos.","Nombra «arriba» y «abajo»."],
+   ["Sentado con apoyo. Pega pegatinas o dibujos arriba en la pared y abajo en el suelo.","Pide que mire o señale: «¿dónde está la estrella?».","Primero solo con los ojos, luego con el dedo."],
+   ["De pie. Pegatinas arriba en la pared (estrellas) y en el suelo (tesoros).","Que las busque y las despegue: arriba estirándose, abajo agachándose.","Alternad arriba y abajo con una canción."]
+  ],
+  say:"«¡Estrella arriba!… ¡Tesoro abajo!»", obs:"Si pierde el equilibrio al mirar arriba o al agacharse.", up:"Hacerlo de puntillas o sobre un cojín."},
+ {id:"j8", t:"La serpiente", r:["landau"], s:["pos"], w:["prop","tact"],
+  L:[
+   ["Boca abajo sobre una manta, con un juguete delante.","Pon tus palmas en las plantas de sus pies para que empuje y avance un poco.","Celebra cada empujón."],
+   ["Boca abajo; sujeta una sábana baja por encima como si fuera una cueva.","Que se arrastre por debajo hacia un juguete; tú das apoyo en los pies si hace falta."],
+   ["Que repte como una serpiente bajo la mesa o las sillas.","Haced un recorrido con un tesoro al final.","Cronometrad cuánto tarda la serpiente."]
+  ],
+  say:"«Sssss… la serpiente avanza.»", obs:"Si se impulsa con los dos lados por igual o arrastra siempre la misma pierna.", up:"Recorrido más largo o con curvas."},
+ {id:"j9", t:"El túnel de cojines", r:["stnr"], s:["pos"], w:["prop","vest"],
+  L:[
+   ["A cuatro patas, con un rulo bajo el pecho, junto a la entrada de un túnel corto.","Lleva tú hacia delante una mano y la rodilla contraria, y luego las otras dos, como un gateo a cámara lenta.","Unos pasos hasta el túnel y descansad."],
+   ["A cuatro patas, con tus manos en sus caderas.","Que gatee unos pasos hasta un juguete o a través de un túnel corto de cojines o sillas."],
+   ["Montad un túnel con sillas, cojines y mantas.","Que lo cruce gateando, ida y vuelta, llevando un peluche encima de la espalda sin que se caiga."]
+  ],
+  say:"«¡Al túnel! Mano, rodilla, mano, rodilla…»", obs:"Si gatea alternando brazos y piernas o arrastra una pierna.", up:"Gatear subiendo una pequeña cuesta de cojines."},
+ {id:"j10", t:"La carretilla", r:["stnr"], s:["pos"], w:["prop"],
+  L:[
+   ["Boca abajo sobre un rulo o el fitball, con las manos apoyadas en el suelo.","Sujeta sus caderas y deja que sostenga peso en los brazos unos segundos.","Pon un juguete delante para que alargue una mano."],
+   ["Sujétale por los muslos, cerca de las caderas.","Que avance dos o tres pasos con las manos hasta un juguete."],
+   ["Sujétale por las rodillas o los tobillos.","Carretilla por el pasillo hasta la meta.","Recoge un objeto por el camino con una mano."]
+  ],
+  say:"«¡La carretilla va al mercado!»", obs:"Si los codos se doblan o se le hunde la espalda. Si pasa, sujeta más cerca de las caderas.", up:"Recorrido más largo o con una curva."},
+ {id:"j11", t:"El avión", r:["landau"], s:["pos"], w:["vest","prop"],
+  L:[
+   ["Boca abajo sobre tus espinillas o tu antebrazo, bien sujeto por el tronco.","Pon un juguete delante para que levante la cabeza por sí mismo. No se la levantes tú.","Balanceaos suave: «¡el avión despega!»."],
+   ["Boca abajo sobre un cojín firme o el fitball, con tus manos en sus caderas.","Que abra los brazos como alas y mire al frente.","Aguantad mientras contáis hasta cinco."],
+   ["Boca abajo en el suelo.","Que despegue: levanta brazos, cabeza y piernas a la vez.","Aterriza y vuelve a despegar. Contad cuánto vuela."]
+  ],
+  say:"«Motores… ¡despegamos!»", obs:"Cuánto aguanta y si las piernas también se levantan.", up:"Que el avión «lleve» un peluche en la espalda."},
+ {id:"j13", t:"Fútbol de soplido", r:["frontal"], s:["com"], w:["oro","viso"],
+  L:[
+   ["Recostado con buen apoyo de cabeza.","Sopla tú suave sobre sus mejillas y sus manos para que note el aire.","Haz pompas cerca y espera a que intente soplar."],
+   ["Sentado a la mesa con una bolita de papel o algodón.","Que la sople hasta una portería hecha con un vaso tumbado.","Si le cuesta, que use una pajita ancha."],
+   ["Partido de fútbol de soplido: cada uno con su pajita y su portería.","Gana el primero que meta tres goles."]
+  ],
+  say:"«Sopla… ¡fuuu! ¡Gooool!»", obs:"Si cierra los labios para soplar o se le escapa el aire por los lados.", up:"Pajita más fina o bolita más pesada."},
+ {id:"j14", t:"El dado de muecas", r:["frontal"], s:["com"], w:["oro","viso"],
+  L:[
+   ["Frente a frente, muy cerca.","Haz tú una mueca exagerada: beso, pez, mejillas de globo.","Toca suave sus labios o mejillas con el dedo, haciendo la misma forma, y espera."],
+   ["Haced un dado con dibujos de muecas en cada cara.","Tira tú el dado y haz la mueca; espera a que te imite.","Delante del espejo, mejor."],
+   ["Que tire el dado y haga la mueca él o ella.","Tú le imitas. Contad hasta cinco aguantando la mueca."]
+  ],
+  say:"«¡Ha salido el pez!»", obs:"Qué muecas imita y cuáles todavía no.", up:"Añadir caras con la lengua: arriba, abajo y a los lados."},
+ {id:"j15", t:"Rescate en la masa", r:["agarre"], s:["aut","apr"], w:["tact","prop"],
+  L:[
+   ["Esconde a medias un juguete grande en plastilina casera sin gluten (de harina de arroz o de maicena).","Lleva sus manos a la masa y apretad juntos hasta sacarlo.","Presiona sus palmas en la masa: que note la resistencia."],
+   ["Esconde tres o cuatro juguetes pequeños en la masa.","Que los rescate apretando y pellizcando; ayúdale a abrir la masa si hace falta."],
+   ["Esconde cuentas o legumbres en una masa más dura.","Que las rescate con el pulgar y el índice.","Contad los rescatados."]
+  ],
+  say:"«¡Hay alguien atrapado! ¡Rescátalo!»", obs:"Si usa toda la mano o empieza a usar el pulgar y el índice.", up:"Masa más dura u objetos más pequeños."},
+ {id:"j16", t:"Tira y afloja", r:["agarre"], s:["pos","seg"], w:["prop"],
+  L:[
+   ["Pon tus dedos o un aro blando en sus palmas para que los agarre.","Tira muy suave hacia ti y afloja.","Nombra «fuerte» y «suelta»."],
+   ["Sentados frente a frente, cada uno con un extremo de una toalla enrollada.","Tirad suave por turnos: «tú tiras, yo tiro»."],
+   ["Tira y afloja con una toalla o una cuerda corta, de pie.","Que tire con las dos manos y suelte cuando se lo pidas."]
+  ],
+  say:"«¡Fuerte, fuerte… y suelta!»", obs:"Si mantiene el agarre y si sabe soltar cuando se lo pides.", up:"Colgarse más tiempo o tirar de algo con más peso."},
+ {id:"j17", t:"Pinzas tendederas", r:["agarre"], s:["aut","apr"], w:["viso","tact"],
+  L:[
+   ["Pon una pinza abierta en su mano con la tuya encima.","Apretad juntos para abrirla y colgad un pañuelo en una cuerda baja."],
+   ["Que abra las pinzas con la mano entera y cuelgue calcetines en una cuerda o en el borde de una caja."],
+   ["Que cuelgue la ropa pequeña con pinzas, abriendo con el pulgar y el índice.","Por colores o por parejas."]
+  ],
+  say:"«Aprieta… ¡y cuelga!»", obs:"Qué dedos usa para abrir la pinza.", up:"Pinzas más duras o colgar fotos con pinzas pequeñas."},
+ {id:"j18", t:"Ángeles en la nieve", r:["galant"], s:["pos","seg"], w:["tact","prop"],
+  L:[
+   ["Boca arriba sobre una manta o una alfombra.","Mueve tú despacio sus brazos de los costados hacia arriba y vuelta, y sus piernas abriendo y cerrando, como un ángel en la nieve.","Nombra cada movimiento con voz tranquila."],
+   ["Boca arriba. Haz tú el ángel a su lado para que te imite.","Ayúdale solo a abrir y cerrar si se queda atascado."],
+   ["Que haga el ángel solo: brazos y piernas a la vez.","Después, solo brazos; después, solo piernas.","Que lo haga sobre distintas superficies: alfombra, césped, toalla."]
+  ],
+  say:"«Brazos arriba… y abajo. Piernas abren… y cierran.»", obs:"Si tolera el roce de la espalda contra el suelo o se retuerce.", up:"Moverse al ritmo de una canción, lento y rápido."},
+ {id:"j19", t:"La pelota masajista", r:["galant"], s:["seg"], w:["tact","prop"],
+  L:[
+   ["Boca abajo en tu regazo o en la cama.","Rueda despacio una pelota de goma o de tenis por su espalda, de los hombros a la cintura, también por los lados.","Presión firme y movimientos lentos y previsibles."],
+   ["Boca abajo o sentado de espaldas a ti.","Avisa antes de cada pasada: «¡ahí va la pelota!».","Que te diga con un gesto si quiere más o ya."],
+   ["De pie, con la espalda contra la pared y la pelota entre la pared y su espalda.","Que se mueva arriba y abajo haciendo rodar la pelota él o ella.","Luego te hace el masaje a ti."]
+  ],
+  say:"«La pelota baja… baja… y sube.»", obs:"Si se relaja o se aparta cuando la pelota pasa por la cintura. Si se aparta, más presión y más despacio.", up:"Que dirija la pelota y te diga dónde quiere el masaje."},
+ {id:"n1", t:"El guardián del tesoro", r:["atnr"], s:["seg", "apr"], w:["lm", "viso"],
+  L:[["Boca arriba. Pon un peluche sobre su pecho y sujeta tus manos sobre las suyas encima del peluche.", "Mueve despacio un juguete con luz suave de un lado a otro para que lo siga con los ojos y la cabeza.", "Si un brazo se estira, vuelve a llevarlo al peluche con calma."], ["Sentado con apoyo, abrazando el peluche contra el pecho.", "Mueve el juguete de un lado a otro: «que no se te escape el tesoro»."], ["De pie o de rodillas, con el peluche abrazado.", "Que siga con la cabeza un pañuelo de colores que tú mueves por el aire, sin soltar el tesoro."]],
+  say:"«Mira cómo vuela… ¡y el tesoro bien guardado!»", obs:"Si al girar la cabeza un brazo se estira o se suelta el peluche.", up:"Mueve el pañuelo más rápido o más lejos, hacia los lados."},
+ {id:"n2", t:"El globo cruzado", r:["atnr"], s:["pos", "apr"], w:["lm", "viso"],
+  L:[["Recostado con apoyo. Cuelga un globo a un lado, cerca.", "Lleva su mano contraria, cruzando por delante del pecho, para que lo toque.", "Cambia de lado."], ["Sentado. Sujeta tú el globo a un lado.", "Que lo golpee con la mano del otro lado; ayuda desde el codo si se queda en el centro."], ["De pie, con un globo colgado de un hilo.", "Que lo golpee siempre con la mano contraria al lado por el que viene: «globo a la derecha, mano izquierda»."]],
+  say:"«Globo a este lado… ¡con la otra mano!»", obs:"Si cruza la mano o gira todo el cuerpo para no cruzar.", up:"Golpear el globo con la mano contraria sin dejar que toque el suelo."},
+ {id:"n3", t:"El espadachín al revés", r:["atnr"], s:["pos", "apr"], w:["lm", "prop"],
+  L:[["Boca arriba. Con un juguete, invítale a mirar hacia un lado.", "Con suavidad, dobla el brazo de ese lado y estira el del otro.", "Mantén unos segundos cantando y cambia de lado. Nunca fuerces el cuello."], ["Sentado. Haz tú la postura del espadachín al revés: miras a un lado y estiras el brazo del otro.", "Que te imite, con tu ayuda en el brazo."], ["De pie, con una espada de cartón.", "«Mira a la ventana, espada a la puerta». Cambiad a la señal, cada vez más rápido."]],
+  say:"«Miro aquí… ¡espada allí!»", obs:"Si al mirar a un lado el brazo de ese lado se le va solo.", up:"Hacerlo con los ojos cerrados después de colocarse."},
+ {id:"n4", t:"Mira tus pies", r:["tlr"], s:["pos"], w:["prop", "viso"],
+  L:[["Boca arriba. Ponle unos calcetines llamativos o con cascabel.", "Lleva tú sus pies hacia arriba, hasta donde llegue sin forzar, para que los vea y los oiga."], ["Boca arriba. Que intente cogerse los pies con las manos.", "Ayúdale tú a subir las piernas."], ["Boca arriba, con una pegatina en un calcetín.", "Que levante la cabeza y los pies a la vez para quitársela."]],
+  say:"«¿Dónde están tus pies? ¡Aquí!»", obs:"Cuánto aguanta con la cabeza levantada y si mete la barbilla.", up:"Aguantar la postura mientras cuentas hasta cinco."},
+ {id:"n5", t:"El equilibrista del saquito", r:["tlr"], s:["pos"], w:["vest", "prop"],
+  L:[["Sentado en tu regazo frente a un espejo, bien sujeto por el tronco.", "Inclínate muy despacio hacia un lado y hacia el otro.", "Que intente mantener la cabeza recta mirando su cara en el espejo. Sin peso en la cabeza."], ["Sentado en el suelo o de rodillas, con un saquito muy ligero en la cabeza (un calcetín con un puñado de arroz).", "Que pase un juguete de una mano a otra sin que se caiga el saquito."], ["Que camine por una línea de cinta en el suelo con el saquito en la cabeza.", "Al final, que se agache despacio a recoger un juguete sin que se caiga."]],
+  say:"«Despacio, equilibrista… ¡que no se caiga!»", obs:"Si pierde el equilibrio al agacharse o al girar, y si el saquito se cae siempre hacia el mismo lado.", up:"Caminar hacia atrás por la línea."},
+ {id:"n6", t:"Por debajo y por encima", r:["tlr"], s:["pos", "apr"], w:["vest", "prop"],
+  L:[["En tus brazos, bien sujeto por la nuca y la espalda.", "Agachaos juntos despacio para pasar por debajo de una mesa.", "Después subid para mirar una estrella pegada arriba en la pared."], ["Que pase por debajo de una cuerda baja, agachándose con tu ayuda en las caderas.", "Luego, por encima de un cojín, de tu mano."], ["Circuito por el salón: agacharse para pasar bajo una cuerda y pasar por encima de dos cojines.", "Vuelta a empezar, cada vez un poco más rápido."]],
+  say:"«Por debajo… ¡y por encima!»", obs:"Si al agacharse o al pasar por encima se tambalea o necesita apoyarse.", up:"Añadir una vuelta sobre sí mismo al final del circuito."},
+ {id:"n7", t:"La mesa firme", r:["stnr"], s:["pos"], w:["prop", "viso"],
+  L:[["A cuatro patas sobre un rulo, con tus manos en su tronco.", "Mueve un juguete despacio arriba y abajo delante de su cara.", "Sostén tú la postura para que brazos y piernas no se doblen."], ["A cuatro patas, con tus manos en sus caderas.", "Pon un títere arriba y otro abajo: «¿dónde está el gato? ¿y el perro?».", "Que mire uno y otro sin que la mesa se caiga."], ["A cuatro patas, con un vaso de plástico vacío sobre la espalda.", "Que mire arriba y abajo cuando se lo digas sin que se caiga el vaso."]],
+  say:"«Mesa firme… mira arriba… mira abajo.»", obs:"Si al mirar arriba se le doblan las piernas o al mirar abajo se le doblan los codos.", up:"Dos vasos en la espalda."},
+ {id:"n8", t:"Osos y cangrejos", r:["stnr"], s:["pos"], w:["prop"],
+  L:[["De rodillas, sentado sobre los talones.", "Ayúdale a llevar las manos hacia delante hasta apoyarlas en el suelo, quedando a cuatro patas.", "Que vuelva a sentarse. Repetid despacio, como un oso que se despierta y se vuelve a dormir."], ["El oso: a cuatro patas con las rodillas apoyadas y tus manos en sus caderas.", "Que avance unos pasos hacia un juguete."], ["Carrera de osos (manos y pies, rodillas en el aire) hasta la meta.", "Vuelta como cangrejo: boca arriba, con manos y pies en el suelo."]],
+  say:"«¡Llega el oso! Y ahora… ¡el cangrejo!»", obs:"Si las manos se apoyan abiertas y si brazos y piernas se mueven alternando.", up:"Recorrido con una curva o subiendo una pequeña cuesta de cojines."},
+ {id:"n9", t:"Mira arriba, busca abajo", r:["stnr"], s:["apr"], w:["viso"],
+  L:[["Sentado en su trona, con buen apoyo.", "Enséñale un juguete arriba, a la altura de tus ojos.", "Bájalo despacio a la bandeja para que lo coja."], ["Sentado a la mesa. Pega en la pared, a la altura de sus ojos, una tarjeta con un dibujo.", "Que busque la tarjeta igual entre tres que hay sobre la mesa."], ["Pega en la pared un dibujo sencillo: un círculo, una cruz, una casa.", "Que lo copie en un papel sobre la mesa, mirando arriba y abajo las veces que necesite."]],
+  say:"«Mira arriba… ¿dónde está abajo?»", obs:"Si al bajar la mirada apoya la cabeza en la mano o en la mesa, o se le doblan los brazos.", up:"Dibujos con más detalles o una palabra corta."},
+ {id:"n10", t:"La aspiradora de confeti", r:["frontal"], s:["com"], w:["oro"],
+  L:[["Recostado con buena sujeción de cabeza.", "Ofrece un batido espeso de fruta con bebida vegetal, con una pajita corta y ancha.", "Toca suavemente sus labios alrededor de la pajita para que los cierre."], ["Sentado a la mesa, con una pajita ancha.", "Que aspire un trocito de papel de seda y lo suelte en un vaso. Haz tú el primero para que te vea."], ["Que pase confeti de papel de un plato a otro aspirando con la pajita.", "Contad cuántos trocitos pasa en un minuto."]],
+  say:"«La aspiradora chupa… ¡y suelta!»", obs:"Si cierra los labios alrededor de la pajita o se le escapa el aire por los lados.", up:"Pajita más fina o trocitos de papel más grandes."},
+ {id:"n11", t:"El cocodrilo come por los lados", r:["frontal"], s:["aut"], w:["oro"],
+  L:[["Sentado con buena sujeción.", "Pon un mordedor, o un trozo de fruta dentro de una redecilla de alimentación, en sus muelas de un lado.", "Que muerda, y después del otro lado."], ["Ofrécele palitos blandos de verdura cocida en el lado de la boca, no delante.", "Que muerda con las muelas. Alterna los lados."], ["«El cocodrilo come por la derecha… y por la izquierda».", "Que coloque él o ella mismo el alimento en las muelas de cada lado y lo mastique."]],
+  say:"«¡Ñam! El cocodrilo come por este lado.»", obs:"Si mastica por los dos lados o pasa siempre la comida al mismo. Siempre con supervisión y con alimentos adecuados a su forma de masticar.", up:"Alimentos un poco más firmes, según lo que ya mastique bien."},
+ {id:"n12", t:"El bigote de compota", r:["frontal"], s:["com"], w:["oro", "viso"],
+  L:[["Pon un poquito de compota de manzana o de yogur vegetal sin lácteos en su labio de abajo.", "Espera a que la lengua lo busque. Si no sale, toca suavemente la punta de su lengua con la cuchara."], ["Frente al espejo, pon compota en el labio de arriba: «¡un bigote!».", "Que se lo limpie con la lengua."], ["Compota en una comisura, en la otra, arriba y abajo.", "Que la limpie con la lengua sin usar las manos. Turnaos."]],
+  say:"«¡Qué bigote! ¿Dónde está la lengua?»", obs:"A qué lado le cuesta más llevar la lengua.", up:"Puntos de compota más lejos de los labios, en las mejillas no: siempre alrededor de la boca."},
+ {id:"n13", t:"El barco en la tormenta", r:["moro"], s:["seg"], w:["vest", "prop"],
+  L:[["Sentado en tu regazo, de cara a ti, con tu brazo sujetando su espalda y su nuca.", "Pon tus pulgares en sus manos para que los agarre.", "«Llega una ola…» y balanceo suave; «mar en calma» y parad."], ["Sentado en tu regazo o sobre un cojín grande, agarrado a tus pulgares.", "Las olas crecen poco a poco y él o ella dice o señala «más ola» o «calma»."], ["Sentado sobre una manta en el suelo, agarrado a los bordes.", "Tú mueves la manta con olas que anuncias; que sea el capitán y decida cuándo llega la tormenta y cuándo la calma."]],
+  say:"«¡Llega una ola!… Y ahora… mar en calma.»", obs:"Si se agarra con fuerza y se ríe o se tensa. Si se asusta, olas más pequeñas.", up:"Olas un poco más grandes, siempre anunciadas."},
+ {id:"n14", t:"El director de orquesta", r:["moro"], s:["seg", "com"], w:["aud"],
+  L:[["En brazos o recostado contra ti.", "Enséñale el instrumento (tambor, maraca, cacerola) y cuenta «tres, dos, uno» antes de cada golpe.", "Muy flojo al principio."], ["Que elija el instrumento.", "Que te diga con un gesto «flojo» o «fuerte» antes de cada golpe."], ["Que sea el director de orquesta: marca cuándo y cómo de fuerte toca cada uno.", "Turnaos."]],
+  say:"«Tres, dos, uno… ¡pom!»", obs:"Si parpadea, se sobresalta o se tapa los oídos, y si eso cambia con las semanas.", up:"Sonidos un poco más fuertes o más variados, siempre que los elija él o ella."},
+ {id:"n15", t:"El ascensor", r:["moro"], s:["seg"], w:["vest"],
+  L:[["En tus brazos, bien sujeto por la nuca y la espalda.", "Dobla y estira tus rodillas despacio: «primer piso… segundo piso…».", "Haz una parada suave en cada piso."], ["Sentado sobre tus rodillas, con tus manos en su cintura.", "Sube y baja levantando y bajando los talones.", "Para cuando él o ella diga o señale «¡para!»."], ["Saltos en un colchón o en una cama elástica pequeña, de tus manos.", "A la señal de «¡ascensor parado!», se queda quieto de pie."]],
+  say:"«Sube, sube… ¡segundo piso!»", obs:"Si disfruta del movimiento o se agarra con miedo. Si se asusta, pisos más bajos y más lentos.", up:"Saltar y pararse sin agarrarse a tus manos."},
+ {id:"n16", t:"La cola de dinosaurio", r:["galant"], s:["pos"], w:["prop", "tact"],
+  L:[["Boca abajo sobre tu regazo, con un pañuelo metido en la cintura del pantalón como cola.", "Mueve tú sus caderas suavemente a un lado y al otro para que la cola se menee."], ["A cuatro patas o de rodillas, con la cola puesta.", "Que menee la cadera a un lado y al otro; tú le ayudas desde las caderas."], ["De pie, con la cola puesta. Bailad como dinosaurios meneando la cola sin mover los pies.", "Después, intentad pisaros la cola el uno al otro."]],
+  say:"«¡Menea la cola, dinosaurio!»", obs:"Si mueve la cadera hacia los dos lados por igual.", up:"Menear la cola al ritmo de una canción, lento y rápido."},
+ {id:"n17", t:"Espalda con espalda", r:["galant"], s:["seg", "pos"], w:["tact", "prop"],
+  L:[["Sentado entre tus piernas, con su espalda apoyada en tu pecho.", "Balanceaos juntos despacio a un lado y al otro, con presión firme."], ["Sentados en el suelo, espalda con espalda.", "Pásale un juguete por un lado y que te lo devuelva por el otro, girando el tronco."], ["De pie, espalda con espalda.", "Pasaos una pelota girando a la derecha y a la izquierda sin despegar las espaldas.", "Después, intentad bajar juntos hasta sentaros."]],
+  say:"«Espalda con espalda… ¡que no se despegue!»", obs:"Si se aparta cuando se rozan las espaldas a la altura de la cintura.", up:"Pasar la pelota más rápido o con dos pelotas."},
+ {id:"n18", t:"El puente para los coches", r:["galant"], s:["pos"], w:["prop", "tact"],
+  L:[["Boca arriba, con las rodillas dobladas y los pies apoyados.", "Pon tus manos bajo la parte baja de su espalda y levanta muy suave sus caderas.", "Pasa un cochecito por debajo del puente."], ["Que levante las caderas con tu ayuda en las rodillas mientras pasa el coche."], ["Que haga el puente solo y lo aguante mientras pasan tres coches.", "Después, el puente con un solo pie apoyado."]],
+  say:"«¡Puente arriba! Pasa el coche… brum.»", obs:"Si sube las caderas rectas o se le inclinan hacia un lado.", up:"Aguantar el puente mientras pasa un camión más largo."},
+ {id:"n19", t:"Asomado al balcón", r:["landau"], s:["pos"], w:["prop", "viso"],
+  L:[["Siéntate en el suelo con las piernas estiradas y ponle boca abajo sobre tus muslos, bien sujeto por el tronco.", "Pon juguetes en el suelo, delante.", "Que levante la cabeza para mirarlos y alargue una mano."], ["Boca abajo sobre el borde de la cama o del sofá, con la cadera bien apoyada y tus manos en sus piernas.", "Que recoja juguetes del suelo, uno a uno, y te los dé."], ["Boca abajo sobre el borde de la cama.", "Que recoja del suelo los juguetes que le pidas y los meta en una cesta a su lado, sin bajarse."]],
+  say:"«¿Qué ves desde el balcón?»", obs:"Cuánto aguanta con la cabeza levantada y si las piernas se quedan estiradas.", up:"Juguetes un poco más lejos o más pequeños."},
+ {id:"n20", t:"El patinete de barriga", r:["landau"], s:["pos"], w:["vest", "prop"],
+  L:[["Boca abajo sobre una toalla en un suelo liso, con un cojín bajo el pecho.", "Tira despacio de la toalla mientras le enseñas un juguete delante para que levante la cabeza."], ["Boca abajo sobre un patinete de barriga o una tabla con ruedas.", "Empújale tú suavemente desde los pies mientras él o ella levanta la cabeza."], ["Que se desplace solo sobre el patinete de barriga empujando con las manos.", "Hasta un juguete al final del pasillo."]],
+  say:"«¡Allá va el patinete!»", obs:"Si mantiene la cabeza y las piernas levantadas mientras avanza.", up:"Recorrido con curvas o recogiendo objetos por el camino."},
+ {id:"n21", t:"Bolos desde el suelo", r:["landau"], s:["pos", "apr"], w:["viso", "prop"],
+  L:[["Boca abajo sobre una cuña o un cojín firme, con tus manos en su espalda.", "Pon una pelota delante de sus manos y ayúdale a empujarla hacia un bolo muy cerca."], ["Boca abajo, apoyado en los antebrazos.", "Que empuje la pelota con las dos manos hacia tres botellas de plástico."], ["Boca abajo en el suelo, con cabeza y pecho levantados.", "Que lance la pelota rodando con las dos manos a los bolos, a un metro. Contad los que caen."]],
+  say:"«Apunta… ¡y a los bolos!»", obs:"Si deja caer la cabeza al empujar la pelota.", up:"Bolos más lejos o más pequeños."},
+ {id:"n22", t:"Monos en la barra", r:["agarre"], s:["pos"], w:["prop"],
+  L:[["Boca arriba. Pon un palo de escoba en sus manos, con las tuyas encima.", "Ayúdale a pasar de tumbado a sentado tirando despacio del palo."], ["De pie, que se agarre al palo que sujetas tú o a una barra baja.", "Que doble las rodillas para colgarse un poco, con los pies cerca del suelo."], ["Que se cuelgue de una barra baja unos segundos mientras contáis.", "Que suelte cuando toque el suelo con los pies."]],
+  say:"«¡Agárrate fuerte, monito!… Y ahora, ¡suelta!»", obs:"Cuánto aguanta y si suelta cuando decide o se le escapa la mano.", up:"Colgarse un poco más de tiempo."},
+ {id:"n23", t:"Exprimir esponjas", r:["agarre"], s:["aut"], w:["tact", "prop"],
+  L:[["En el baño o con un barreño. Pon una esponja mojada en su mano, con tu mano encima.", "Apretad juntos y abrid la mano para soltarla en el agua."], ["Que llene la esponja en el agua y la exprima en un vaso.", "Ayúdale solo a abrir la mano al final."], ["Carrera de esponjas: que lleve agua de un barreño a un vaso exprimiendo la esponja.", "Gana quien llene antes el vaso."]],
+  say:"«Aprieta, aprieta… ¡y suelta!»", obs:"Si suelta la esponja abriendo la mano o la deja caer sin control.", up:"Esponjas más pequeñas o un vaso más estrecho."}
+]});
+
+const ALL = {}; MOMENTS.forEach(m => m.a.forEach(a => ALL[a.id] = {...a, m}));
+const RX = {}; REFLEXES.forEach(r => RX[r.id] = r);
+const KEY = "rutinas-que-integran:";
+let S = {program:null, done:{}, diary:{}, favs:[]};
+function save(){
+  try { if (USER) localStorage.setItem(KEY + USER.id, JSON.stringify(S)); } catch(e){}
+  clearTimeout(saveT); saveT = setTimeout(pushRemote, 800);
+}
+
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => dkey(new Date());
+const doneToday = () => S.done[today()] || [];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const myLevel = () => (S.program && S.program.level) || 2;
+const dayNum = () => Math.floor(new Date(today()+"T12:00:00").getTime()/86400000);
+const WD = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+let tt;
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1900); }
+
+const LOGO = `<img class="logo" src="data:image/png;base64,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" alt="Sandy the Wondermom" width="116" height="69">`;
+
+
+/* ---------- tarjeta de actividad ---------- */
+const openSet = new Set();
+const viewLv = {};
+function tagHTML(st){ return st.map(k => `<span><span class="dot" style="background:${STAGES[k].c}"></span>${STAGES[k].n}</span>`).join(""); }
+
+function actCard(a, rerender, extra){
+  const isDone = doneToday().includes(a.id), fav = S.favs.includes(a.id), open = openSet.has(a.id);
+  const lv = viewLv[a.id] || myLevel();
+  const mine = S.program ? a.r.filter(r => S.program.reflexes.includes(r)) : [];
+  const d = document.createElement("article");
+  d.className = "act" + (isDone ? " isdone" : "") + (open ? " open" : "") + (isDone && justChecked === a.id ? " pop" : "");
+  const upText = lv < 3 ? `Prueba la versión de <strong>${LEVELS[lv+1].n.toLowerCase()}</strong> en algún paso, sin quitar toda la ayuda de golpe.` : esc(a.up);
+  d.innerHTML = `
+    <div class="act-row">
+    <button class="chk" role="checkbox" aria-checked="${isDone}" aria-label="${isDone ? "Desmarcar" : "Marcar como hecha hoy"}: ${esc(a.t)}"><span class="box"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span></button>
+    <button class="act-head" aria-expanded="${open}">
+      <span style="flex:1"><h3><span class="tt">${esc(a.t)}</span></h3><span class="tags">${extra || ""}${tagHTML(a.s)}</span>
+      ${a.r.length ? `<span class="rxs">${a.r.map(r => `<span class="${mine.includes(r) ? "on" : ""}">${esc(RX[r].n)}</span>`).join("")}</span>` : ""}</span>
+      <span class="chev" aria-hidden="true">⌄</span>
+    </button>
+    </div>
+    <div class="act-body">
+      ${IMGS.has(a.id) ? `<img class="ill" src="img/${a.id}.webp" alt="Ilustración: ${esc(a.t)}" loading="lazy" width="960" height="720">` : ""}
+      <div class="lvtabs" role="group" aria-label="Nivel de movilidad">${[1,2,3].map(l => `<button data-l="${l}" aria-pressed="${l===lv}">${LEVELS[l].n}</button>`).join("")}</div>
+      ${lv !== myLevel() && S.program ? `<p class="lvnote">Estás viendo otro nivel. El de vuestro programa es ${LEVELS[myLevel()].n.toLowerCase()}.</p>` : ""}
+      ${a.r.length && WHY[a.id] ? `<div class="why"><b>Por qué trabaja ${a.r.map(r => esc(RX[r].n)).join(" y ")}</b>${esc(WHY[a.id])}</div>` : ""}
+      <div class="sys">${a.w.map(k => `<span>${SYS[k]}</span>`).join("")}</div>
+      <ol class="steps">${a.L[lv-1].map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="say"><b>Dilo así</b>${esc(a.say)}</div>
+      <div class="obs"><b>Observa</b>${esc(a.obs)}</div>
+      <div class="up"><b>Cuando ya le salga</b>${upText}</div>
+      <div class="act-actions">
+        <button class="btn primary" data-act="done">${isDone ? "Hecha hoy ✓" : "Marcar como hecha hoy"}</button>
+        <button class="btn ghost" data-act="fav" aria-pressed="${fav}">${fav ? "♥ En favoritas" : "♡ Favorita"}</button>
+      </div>
+    </div>`;
+  d.querySelector(".act-head").onclick = () => { open ? openSet.delete(a.id) : openSet.add(a.id); rerender(); };
+  d.querySelectorAll(".lvtabs button").forEach(b => b.onclick = () => { viewLv[a.id] = +b.dataset.l; rerender(); });
+  const toggleDone = () => {
+    const before = planComplete();
+    const k = today(); const arr = S.done[k] || []; const i = arr.indexOf(a.id);
+    if (i >= 0) arr.splice(i,1); else arr.push(a.id);
+    S.done[k] = arr; save();
+    justChecked = i >= 0 ? null : a.id;
+    const y = window.scrollY; rerender(); window.scrollTo(0, y);
+    justChecked = null;
+    const full = i < 0 && !before && planComplete();
+    if (full) { confetti(); toast("¡Todo lo de hoy, hecho! 🎉"); }
+    else toast(i >= 0 ? "Desmarcada" : (arr.length >= 3 ? `¡${arr.length} hoy! Ya habéis cumplido` : `Hecha. Llevas ${arr.length} hoy`));
+  };
+  d.querySelector(".chk").onclick = toggleDone;
+  d.querySelector('[data-act="done"]').onclick = toggleDone;
+  d.querySelector('[data-act="fav"]').onclick = () => {
+    const i = S.favs.indexOf(a.id); if (i >= 0) S.favs.splice(i,1); else S.favs.push(a.id);
+    save(); rerender(); toast(i >= 0 ? "Quitada de favoritas" : "Guardada en favoritas");
+  };
+  return d;
+}
+
+let justChecked = null;
+function planComplete(){
+  if (!S.program) return false;
+  const items = todayPlan(), dt = doneToday();
+  return items.length > 0 && items.every(x => dt.includes(x.a.id));
+}
+function confetti(){
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas"); cv.id = "confetti"; document.body.appendChild(cv);
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const cols = ["--teal","--sun","--plum","--rust"].map(v => css.getPropertyValue(v).trim()).filter(Boolean);
+  const ox = W/2, oy = H*0.42, P = [];
+  for (let i = 0; i < 90; i++) {
+    const ang = Math.random()*Math.PI*2, sp = 5 + Math.random()*9;
+    P.push({x:ox, y:oy, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp - 5, w:6+Math.random()*6, h:4+Math.random()*5,
+      r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[i % cols.length], round:Math.random() < .3});
+  }
+  const T = 1300, t0 = performance.now();
+  (function frame(now){
+    const t = now - t0, life = 1 - t/T;
+    c.clearRect(0, 0, W, H);
+    if (life <= 0) { cv.remove(); return; }
+    c.globalAlpha = Math.min(1, life*2.5);
+    P.forEach(p => {
+      p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
+      if (p.round) { c.beginPath(); c.arc(0, 0, p.h/2+1, 0, Math.PI*2); c.fill(); } else c.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      c.restore();
+    });
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* ---------- HOY ---------- */
+function todayPlan(){
+  const P = S.program, items = [], used = new Set();
+  const choose = (list, salt) => {
+    let o = P.reflexes.length ? list.filter(a => a.r.some(r => P.reflexes.includes(r)) && !used.has(a.id)) : [];
+    if (!o.length && P.stages.length) o = list.filter(a => a.s.some(s => P.stages.includes(s)) && !used.has(a.id));
+    if (!o.length) o = list.filter(a => !used.has(a.id));
+    if (!o.length) return null;
+    const a = o[(dayNum() + salt) % o.length]; used.add(a.id); return a;
+  };
+  const juego = MOMENTS.find(m => m.id === "juego");
+  // un juego por cada reflejo elegido (hasta 2)
+  P.reflexes.slice(0, 2).forEach((rid, i) => {
+    const list = juego.a.filter(a => a.r.includes(rid) && !used.has(a.id));
+    if (list.length) { const a = list[(dayNum() + i) % list.length]; used.add(a.id); items.push({a, m:juego, why:RX[rid].n}); }
+  });
+  P.moments.filter(id => id !== "juego").forEach((mid, i) => {
+    const m = MOMENTS.find(x => x.id === mid); if (!m) return;
+    const a = choose(m.a, i + 3); if (a) items.push({a, m});
+  });
+  if (P.moments.includes("juego") && !P.reflexes.length) { const a = choose(juego.a, 7); if (a) items.push({a, m:juego}); }
+  return items;
+}
+
+function renderHoy(){
+  const v = document.getElementById("v-hoy");
+  if (!S.program) {
+    v.innerHTML = `<header class="top">${LOGO}<p class="prog">Cerebro Organizado · Método NeuroMaravilla™</p><h1>Rutinas que Integran<span>Juegos y momentos de la vida diaria para trabajar los reflejos del programa, adaptados a cómo se mueve tu hijo o hija.</span></h1></header>
+    <h2>Empieza en dos minutos</h2>
+    <p>Dinos cómo se mueve, en qué reflejos estáis trabajando y qué momentos del día queréis aprovechar. Cada día te propondremos unas pocas actividades.</p>
+    <button class="btn primary big" id="go">Crear nuestro programa</button>
+    <p class="note">¿Prefieres mirar antes? <button class="linkbtn" id="lib">Abre la biblioteca</button> con todas las actividades.</p>`;
+    v.querySelector("#go").onclick = () => location.hash = "programa";
+    v.querySelector("#lib").onclick = () => location.hash = "biblioteca";
+    return;
+  }
+  const P = S.program, items = todayPlan(), dt = doneToday();
+  const nDone = items.filter(x => dt.includes(x.a.id)).length;
+  const pct = items.length ? nDone/items.length : 0, C = 2*Math.PI*24;
+  const h = new Date().getHours();
+  const hi = h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>${hi}${P.child ? ", " + esc(P.child) : ""}<span>${WD[new Date().getDay()]}. Las actividades de hoy cambian cada día.</span></h1>
+    <div class="meta"><span class="pill">🧩 ${LEVELS[P.level].n}</span>${P.reflexes.map(r => `<span class="pill">🌱 ${esc(RX[r].n)}</span>`).join("")}</div></header>
+    <div class="ring"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--teal)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 30 30)"/></svg>
+    <p><strong>${nDone} de ${items.length}</strong> actividades de hoy<br><small>${items.length && nDone >= items.length ? "Todo hecho. Lo que hagáis de más es un regalo." : "Si un día solo llegáis a una, también cuenta."}</small></p></div>
+    <div id="plan"></div>
+    <p class="note"><button class="linkbtn" id="edit">Cambiar el programa</button> · <button class="linkbtn" id="seeall">Ver toda la biblioteca</button></p>`;
+  const box = v.querySelector("#plan");
+  if (!items.length) box.innerHTML = `<p class="empty" style="margin-top:20px">Tu programa está vacío. <button class="linkbtn" id="addm">Elige reflejos o momentos del día</button>.</p>`;
+  const games = items.filter(x => x.why), daily = items.filter(x => !x.why);
+  const group = (title, sub, icon, sky, list) => {
+    if (!list.length) return;
+    const lab = document.createElement("div"); lab.className = "slotlabel";
+    lab.innerHTML = `<div class="mini sky ${sky}" aria-hidden="true">${icon}</div><div><h2>${title}</h2><small>${sub}</small></div>`;
+    box.appendChild(lab);
+    list.forEach(x => box.appendChild(actCard(x.a, renderHoy, x.why ? `<span>Para ${esc(x.why)}</span>` : `<span>${x.m.e} ${esc(x.m.n)}</span>`)));
+  };
+  group("Juegos para vuestros reflejos", "Un juego para cada reflejo que estáis trabajando", "🧸", "j", games);
+  group("En vuestro día a día", "Una actividad dentro de cada momento que elegiste", "☀️", "t", daily);
+  v.querySelector("#edit").onclick = () => location.hash = "programa";
+  v.querySelector("#seeall").onclick = () => location.hash = "biblioteca";
+  const am = v.querySelector("#addm"); if (am) am.onclick = () => location.hash = "programa";
+}
+
+/* ---------- PROGRAMA ---------- */
+let draft = null;
+function renderPrograma(){
+  if (!draft) draft = S.program ? JSON.parse(JSON.stringify(S.program)) : {child:"", level:null, reflexes:[], stages:[], moments:[]};
+  const D = draft, v = document.getElementById("v-programa");
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>${S.program ? "Mi programa" : "Crea vuestro programa"}<span>Ajústalo a lo que estáis trabajando ahora. Puedes cambiarlo cuando quieras.</span></h1></header>
+  <p class="howto">Pincha en cada opción para marcarla. Lo que está marcado se ve en <strong>verde con ✓</strong>; vuelve a pinchar para desmarcarlo.</p>
+  <div class="field"><label for="child">Nombre de tu hijo o hija</label><div class="hint">Opcional. Solo lo ves tú.</div><input type="text" id="child" maxlength="30" value="${esc(D.child)}"></div>
+
+  <div class="field"><span class="lbl">1. ¿Cómo se mueve hoy?</span><div class="hint">Por cómo se mueve, no por su edad. Decide qué versión de cada actividad verás.</div>
+    <div class="lvl" id="lvl">${[1,2,3].map(l => `<button data-l="${l}" aria-pressed="${D.level===l}"><span class="num">${l}</span><span><b>${LEVELS[l].n}</b><span class="d">${LEVELS[l].d}</span></span></button>`).join("")}</div></div>
+
+  <div class="field"><span class="lbl">2. ¿En qué reflejos estáis trabajando?</span><div class="hint">Elige uno o dos. Cada día te propondremos un juego para cada uno, y las actividades del día a día que también los trabajan.</div>
+    <div class="chips" id="rxs">${REFLEXES.map(r => `<button class="chip" data-k="${r.id}" aria-pressed="${D.reflexes.includes(r.id)}">${esc(r.n)}</button>`).join("")}</div></div>
+
+  <div class="field"><span class="lbl">3. ¿Qué momentos del día queréis aprovechar?</span><div class="hint">Elige dos o tres. Cada día te propondremos una actividad distinta en cada uno.</div>
+    <div class="chips" id="mom">${MOMENTS.filter(m => m.id !== "juego").map(m => `<button class="chip" data-k="${m.id}" aria-pressed="${D.moments.includes(m.id)}">${m.e} ${esc(m.n)}</button>`).join("")}</div></div>
+
+  <div class="field"><span class="lbl">4. Etapa en la que ponéis el foco</span><div class="hint">Opcional. Si no hay actividad para vuestros reflejos en un momento del día, saldrá primero una de esta etapa.</div>
+    <div class="chips" id="stg">${Object.entries(STAGES).map(([k,s]) => `<button class="chip" data-k="${k}" aria-pressed="${D.stages.includes(k)}"><span class="dot" style="background:${s.c}"></span>${s.n}</button>`).join("")}</div></div>
+
+  <div class="summary" id="sum"></div>
+  <button class="btn primary big" id="saveP">${S.program ? "Guardar cambios" : "Crear nuestro programa"}</button>
+  ${S.program ? `<p class="note"><button class="linkbtn" id="resetP">Borrar el programa</button> (tu historial y tu diario se mantienen)</p>` : ""}`;
+  const sum = () => {
+    const nr = Math.min(D.reflexes.length, 2), nm = D.moments.length;
+    let t = D.level ? `Verás cada actividad en versión de <strong>${LEVELS[D.level].n.toLowerCase()}</strong>. ` : "Elige cómo se mueve para ver cada actividad en su versión. ";
+    t += `Cada día: ${nr} ${nr === 1 ? "juego" : "juegos"} para vuestros reflejos y ${nm} ${nm === 1 ? "actividad" : "actividades"} del día a día.`;
+    if (D.reflexes.length > 2) t += " <br>Has elegido más de dos reflejos: los juegos diarios serán para los dos primeros; los demás cuentan para elegir las actividades del día a día.";
+    if (nm > 4) t += " <br>Con tantos momentos el día se puede hacer largo: con tres actividades basta.";
+    v.querySelector("#sum").innerHTML = t;
+  };
+  sum();
+  v.querySelector("#child").oninput = e => D.child = e.target.value.trim();
+  v.querySelectorAll("#lvl button").forEach(b => b.onclick = () => { D.level = +b.dataset.l; v.querySelectorAll("#lvl button").forEach(x => x.setAttribute("aria-pressed", x === b)); sum(); });
+  const tog = (sel, arr) => v.querySelectorAll(sel + " .chip").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, i = arr.indexOf(k); if (i >= 0) arr.splice(i,1); else arr.push(k);
+    b.setAttribute("aria-pressed", i < 0); sum();
+  });
+  tog("#rxs", D.reflexes); tog("#mom", D.moments); tog("#stg", D.stages);
+  v.querySelector("#saveP").onclick = () => {
+    if (!D.level) { toast("Elige cómo se mueve tu hijo o hija"); v.querySelector("#lvl").scrollIntoView({block:"center"}); return; }
+    if (!D.reflexes.length && !D.moments.length) { toast("Elige al menos un reflejo o un momento del día"); return; }
+    S.program = JSON.parse(JSON.stringify(D)); save(); draft = null;
+    Object.keys(viewLv).forEach(k => delete viewLv[k]);
+    toast("Programa guardado"); location.hash = "hoy";
+  };
+  const r = v.querySelector("#resetP");
+  if (r) r.onclick = () => {
+    if (!r.dataset.sure) { r.dataset.sure = "1"; r.textContent = "Pulsa otra vez para borrarlo"; return; }
+    S.program = null; draft = null; save(); renderPrograma(); toast("Programa borrado");
+  };
+}
+
+/* ---------- BIBLIOTECA ---------- */
+let libTab = "reflejos", curMoment = "juego", curRx = null, filter = null;
+function renderBiblioteca(){
+  if (!curRx) curRx = (S.program && S.program.reflexes[0]) || "moro";
+  const v = document.getElementById("v-biblioteca");
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Biblioteca<span>Todas las actividades, siempre abiertas. Cada una tiene tres versiones según cómo se mueve tu hijo o hija.</span></h1></header>
+    <div class="seg two" role="group" aria-label="Secciones">${[["reflejos","Por reflejo"],["momentos","Por momento del día"]].map(([k,l]) => `<button data-t="${k}" aria-pressed="${libTab===k}">${l}</button>`).join("")}</div>
+    <div id="lib"></div>`;
+  v.querySelectorAll(".seg button").forEach(b => b.onclick = () => { libTab = b.dataset.t; renderBiblioteca(); });
+  const L = v.querySelector("#lib");
+  if (libTab === "reflejos") {
+    const r = RX[curRx];
+    const list = MOMENTS.flatMap(m => m.a.filter(a => a.r.includes(curRx)).map(a => ({a, m})));
+    L.innerHTML = `<div class="filters" role="group" aria-label="Reflejo">${REFLEXES.map(x => `<button class="chip" data-r="${x.id}" aria-pressed="${x.id===curRx}">${esc(x.n)}</button>`).join("")}</div>
+      <h2 class="moment-h">🌱 ${esc(r.n)}</h2><p class="moment-p">${esc(r.d)}</p><div id="acts"></div>`;
+    L.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { curRx = b.dataset.r; renderBiblioteca(); });
+    const box = L.querySelector("#acts");
+    const games = list.filter(x => x.m.id === "juego"), daily = list.filter(x => x.m.id !== "juego");
+    if (games.length) { const h = document.createElement("p"); h.className = "sub"; h.textContent = "🧸 Juegos"; box.appendChild(h); }
+    games.forEach(x => box.appendChild(actCard(x.a, renderBiblioteca)));
+    if (daily.length) { const h = document.createElement("p"); h.className = "sub"; h.textContent = "☀️ En el día a día"; box.appendChild(h); }
+    daily.forEach(x => box.appendChild(actCard(x.a, renderBiblioteca, `<span>${x.m.e} ${esc(x.m.n)}</span>`)));
+  } else {
+    const m = MOMENTS.find(x => x.id === curMoment);
+    L.innerHTML = `<div class="day" role="group" aria-label="Momentos del día">${MOMENTS.map(x => `<button class="slot" data-m="${x.id}" aria-pressed="${x.id === curMoment}"><div class="sky ${x.sky}" aria-hidden="true">${x.e}</div><span class="nm">${esc(x.n)}</span><span class="tm">${esc(x.t)}</span></button>`).join("")}</div>
+      <div class="filters" role="group" aria-label="Filtrar por etapa"><button class="chip" data-f="" aria-pressed="${!filter}">Todas las etapas</button>${Object.entries(STAGES).map(([k,s]) => `<button class="chip" data-f="${k}" aria-pressed="${filter===k}"><span class="dot" style="background:${s.c}"></span>${s.n}</button>`).join("")}</div>
+      <h2 class="moment-h">${m.e} ${esc(m.n)}</h2><p class="moment-p">${esc(m.d)}</p><div id="acts"></div>`;
+    L.querySelectorAll(".slot").forEach(b => b.onclick = () => { curMoment = b.dataset.m; renderBiblioteca(); });
+    L.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f || null; renderBiblioteca(); });
+    const box = L.querySelector("#acts");
+    const list = m.a.filter(a => !filter || a.s.includes(filter));
+    if (!list.length) box.innerHTML = `<p class="empty">En este momento no hay actividades de ${STAGES[filter].n}. Prueba otro momento del día o quita el filtro.</p>`;
+    list.forEach(a => box.appendChild(actCard(a, renderBiblioteca)));
+    const s = L.querySelector('.slot[aria-pressed="true"]'), day = L.querySelector(".day");
+    if (s && day) day.scrollLeft = s.offsetLeft - day.clientWidth/2 + s.offsetWidth/2;
+  }
+}
+
+/* ---------- PROGRESO ---------- */
+const DN = ["Do","Lu","Ma","Mi","Ju","Vi","Sá"];
+const INI = ["Cansado","Tranquilo","Alerta","Irritable"];
+const FIN = ["Calmado","Regulado","Activado","Desregulado"];
+function streak(){
+  let n = 0; const d = new Date();
+  if (!(S.done[dkey(d)] || []).length) d.setDate(d.getDate()-1);
+  while ((S.done[dkey(d)] || []).length) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function renderProgreso(){
+  const v = document.getElementById("v-progreso");
+  let total = 0, days = 0, bars = "";
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const n = (S.done[dkey(d)] || []).length; total += n; if (n) days++;
+  }
+  const st = streak(), dt = doneToday(), k = today(), di = S.diary[k] || {};
+  const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay()+6) % 7));
+  let d7 = "";
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate()+i); const key = dkey(d);
+    const on = (S.done[key] || []).length > 0, isT = key === k, fut = key > k;
+    d7 += `<div class="d7${on ? " on" : ""}${isT ? " today" : ""}${fut ? " fut" : ""}${on && isT ? " pop7" : ""}" aria-label="${WD[d.getDay()]}${on ? ": con actividades" : ""}">${"LMXJVSD"[i]}</div>`;
+  }
+  const hs = st ? Math.min(1 + st*0.1, 1.7) : 1;
+  const msg = !st ? "Marca una actividad hoy para empezar vuestra racha." : !dt.length ? "Haced una actividad hoy para que siga creciendo." : st >= 7 ? "¡Una semana entera! Qué constancia." : "Cada día seguido, el corazón crece.";
+  const hist = Object.keys(S.diary).filter(x => x !== k && (S.diary[x].note || S.diary[x].ini || S.diary[x].fin)).sort().reverse().slice(0,10);
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Progreso<span>Lo que habéis hecho y lo que vas observando. Observar es la mitad del trabajo.</span></h1></header>
+    <div class="streak"><p class="lab">Esta semana</p><div class="days7">${d7}</div>
+      <div class="srow"><svg class="heart${st ? " beat" : " zero"}" style="--s:${hs};transform:scale(${hs})" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.7 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      <div style="margin-left:${Math.round((hs-1)*20)}px"><strong>${st} ${st === 1 ? "día seguido" : "días seguidos"}</strong><small>${msg}</small></div></div></div>
+    <div class="stats"><div class="stat"><strong>${days}<small>/7</small></strong><span>días con actividades en los últimos 7</span></div><div class="stat"><strong>${total}</strong><span>actividades en los últimos 7 días</span></div></div>
+    <h2>Hoy habéis hecho</h2>
+    <ul class="list">${dt.length ? dt.map(id => ALL[id] ? `<li><span>${esc(ALL[id].t)}</span><small>${esc(ALL[id].m.n)}</small></li>` : "").join("") : `<li class="empty">Todavía nada hoy. <button class="linkbtn" id="goHoy">Ver las actividades de hoy</button></li>`}</ul>
+    <h2>Diario de hoy</h2>
+    <p class="sub">¿Cómo empezó el día?</p><div class="chips" data-f="ini">${INI.map(x => `<button class="chip" aria-pressed="${di.ini===x}">${x}</button>`).join("")}</div>
+    <p class="sub">¿Y cómo terminó?</p><div class="chips" data-f="fin">${FIN.map(x => `<button class="chip" aria-pressed="${di.fin===x}">${x}</button>`).join("")}</div>
+    <p class="sub">Lo que he observado</p>
+    <textarea id="note" placeholder="Por ejemplo: en la carretilla aguantó más que ayer. Con el sándwich de cojines se calmó enseguida."></textarea>
+    <div class="saved" id="saved"></div>
+    <h2>Mis favoritas</h2>
+    <ul class="list" id="favs">${S.favs.length ? "" : `<li class="empty">Guarda aquí las actividades que mejor os funcionan para encontrarlas rápido.</li>`}</ul>
+    ${hist.length ? `<h2>Días anteriores</h2><ul class="list hist">${hist.map(x => { const e = S.diary[x]; const [y,mo,da] = x.split("-"); return `<li><b>${+da}/${+mo}/${y}${e.ini || e.fin ? " · " + esc([e.ini, e.fin].filter(Boolean).join(" → ")) : ""}</b>${esc(e.note || "")}</li>`; }).join("")}</ul>` : ""}`;
+  const g = v.querySelector("#goHoy"); if (g) g.onclick = () => location.hash = "hoy";
+  v.querySelectorAll(".chips[data-f]").forEach(grp => grp.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    const f = grp.dataset.f, cur = S.diary[k] || {};
+    cur[f] = cur[f] === c.textContent ? null : c.textContent; S.diary[k] = cur; save();
+    grp.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.textContent === cur[f]));
+  }));
+  const ta = v.querySelector("#note"); ta.value = di.note || ""; let t;
+  ta.addEventListener("input", e => { clearTimeout(t); v.querySelector("#saved").textContent = "Guardando…";
+    t = setTimeout(() => { const cur = S.diary[k] || {}; cur.note = e.target.value; S.diary[k] = cur; save(); v.querySelector("#saved").textContent = "Guardado"; }, 600); });
+  const fl = v.querySelector("#favs");
+  S.favs.forEach(id => { const a = ALL[id]; if (!a) return;
+    const li = document.createElement("li"); li.innerHTML = `<button class="linkbtn">${esc(a.t)}</button><small>${esc(a.m.n)}</small>`;
+    li.querySelector("button").onclick = () => { libTab = "momentos"; curMoment = a.m.id; filter = null; openSet.add(a.id); location.hash = "biblioteca"; };
+    fl.appendChild(li); });
+}
+
+/* ---------- GUÍA ---------- */
+function renderGuia(){
+  document.getElementById("v-guia").innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Cómo usarla<span>No es una lista de deberes. Es una forma de llevar el trabajo de los reflejos al juego y a lo que ya hacéis cada día.</span></h1></header>
+  <div class="pillar"><div class="n">1</div><div><h3>Observar</h3><p>Antes de cambiar nada, fíjate en cómo responde: qué mira, qué evita, cuánto aguanta, cómo pide. Apúntalo en el diario.</p></div></div>
+  <div class="pillar"><div class="n">2</div><div><h3>Entender</h3><p>Pregúntate por qué responde así. Si evita una actividad no es rebeldía: es información sobre su sistema nervioso.</p></div></div>
+  <div class="pillar"><div class="n">3</div><div><h3>Priorizar</h3><p>Pocas actividades, bien hechas y cada día. Hacerlas bien vale más que hacerlas todas.</p></div></div>
+
+  <h2>Cómo está organizada</h2>
+  <div class="box">
+    <p><strong>🧸 Juegos para vuestros reflejos.</strong> Cada día, un juego corto para cada reflejo que estéis trabajando. Cambian de un día a otro.</p>
+    <p><strong>☀️ En vuestro día a día.</strong> Una actividad dentro de lo que ya hacéis: vestirse, comer, el baño, el súper. Si alguna trabaja vuestros reflejos, sale primero.</p>
+    <p><strong>📚 Biblioteca.</strong> Todas las actividades, por reflejo o por momento del día, para elegir las que queráis.</p>
+  </div>
+
+  <h2>Los tres niveles de movilidad</h2>
+  ${[1,2,3].map(l => `<div class="pillar"><div class="n">${l}</div><div><h3>${LEVELS[l].n}</h3><p>${LEVELS[l].d}</p></div></div>`).join("")}
+  <div class="box"><p>El nivel no es una etiqueta. Un mismo niño puede estar en asistencia parcial para caminar y en asistencia total para vestirse. Dentro de cada actividad puedes cambiar de versión cuando lo necesites.</p><p>Cuando una versión ya le sale fácil, prueba un paso de la siguiente. Retira la ayuda poco a poco: primero las manos, después la palabra.</p></div>
+
+  <h2>Reglas de oro</h2>
+  <div class="box">
+    <p><strong>De 5 a 10 minutos</strong> por actividad. Mejor corto y con ganas que largo y a disgusto.</p>
+    <p><strong>Que sea juego.</strong> Si se convierte en obligación, cambia de juego o déjalo para otro día.</p>
+    <p><strong>La regla de los 5 segundos.</strong> Después de preguntar o de hacer una pausa, cuenta hasta cinco en silencio antes de ayudar.</p>
+    <p><strong>Si se desregula, para.</strong> Volved a algo que le dé calma y apunta qué pasó. También es información.</p>
+  </div>
+
+  <h2>Con seguridad</h2>
+  <div class="box warn">
+    <p><strong>El cuello, siempre con cuidado.</strong> No fuerces giros ni extensiones de cuello y no le levantes la cabeza tú: invítale a moverla con un juguete. En asistencia total, sostén siempre cabeza y tronco.</p>
+    <p><strong>Articulaciones flexibles.</strong> Presión con la palma entera y movimientos lentos, nunca estirando más allá de donde llega solo.</p>
+    <p><strong>Movimiento con medida.</strong> En balanceos, rodar y caídas sobre cojines, empieza lento y corto. Si se pone pálido, suda o se marea, parad.</p>
+    <p><strong>Agua, alturas y objetos pequeños.</strong> Tu mano siempre cerca y vigilancia con todo lo que pueda llevarse a la boca.</p>
+  </div>
+
+  <h2>La regla de oro para inventar</h2>
+  <p>Combina siempre al menos dos cosas: un movimiento (empujar, rodar, gatear, colgarse), algo para los ojos (seguir, buscar, clasificar) y ritmo o voz (contar, cantar, cuenta atrás).</p>
+
+  <h2>Las etapas</h2>
+  <div class="legend">${Object.values(STAGES).map(s => `<div><span class="dot" style="background:${s.c}"></span><span><strong>${s.n}.</strong> ${s.d}</span></div>`).join("")}</div>
+  <h2>Tu cuenta</h2>
+  <div class="box"><p>Has entrado como <strong>${esc(USER ? USER.email : "")}</strong>. Tu programa, tu progreso y tu diario se guardan en tu cuenta: puedes usar la app en el móvil, la tableta o el ordenador.</p><p><button class="linkbtn" id="lo2">Cerrar sesión</button></p></div>
+  <p class="note">Contenido educativo que complementa el programa Cerebro Organizado. No sustituye las indicaciones del equipo médico o terapéutico de tu hijo o hija.</p>`;
+  
+  const lo2 = document.getElementById("lo2"); if (lo2) lo2.onclick = logout;
+}
+
+/* ---------- rutas ---------- */
+const VIEWS = {hoy:renderHoy, programa:renderPrograma, biblioteca:renderBiblioteca, progreso:renderProgreso, guia:renderGuia};
+function route(){
+  if (!USER) return;
+  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "hoy";
+  if (v !== "programa") draft = null;
+  showOnly("v-"+v);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  VIEWS[v]();
+  window.scrollTo(0,0);
+}
+/* ---------- cuenta y guardado en Supabase ---------- */
+const SUPABASE_URL = "https://tcxxfhxdgvxziruwcrfj.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRjeHhmaHhkZ3Z4emlydXdjcmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NDI5NjIsImV4cCI6MjA5ODMxODk2Mn0.oLi1CGBaf1LuQBElbB5hzt1IRuEEYXrW7qp8doyHod8";
+const APP_URL = "https://sandythewondermom.github.io/rutinasqueintegran/";
+const PRODUCTO = "rutinas";
+const BUY_URL = ""; // enlace de compra en Kajabi; mientras esté vacío no sale el botón
+const EMPTY = () => ({program:null, done:{}, diary:{}, favs:[]});
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let USER = null, booted = false, recovering = false, saveT = null;
+
+async function pushRemote(){
+  if (!USER) return;
+  const { error } = await sb.from("rutinas_estado").upsert({
+    user_id: USER.id, programa: S.program, hechas: S.done, diario: S.diary, favoritas: S.favs,
+    actualizado_en: new Date().toISOString()
+  });
+  if (error) { toast("No se ha podido guardar. Lo intentamos de nuevo en un momento."); clearTimeout(saveT); saveT = setTimeout(pushRemote, 15000); }
+}
+
+function showOnly(id){
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  document.querySelector("nav.tabs").style.display = ["v-login","v-noacc","v-loading"].includes(id) ? "none" : "";
+  window.scrollTo(0,0);
+}
+function msg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+
+function renderLogin(mode){
+  mode = mode || "login";
+  const v = document.getElementById("v-login");
+  const T = {
+    login:{h:"Entra en tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra. Si ya tienes cuenta en La Brújula del Lenguaje, es la misma.", b:"Entrar"},
+    signup:{h:"Crea tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra.", b:"Crear mi cuenta"},
+    forgot:{h:"Recupera tu acceso", p:"Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.", b:"Enviar enlace"},
+    reset:{h:"Contraseña nueva", p:"Escribe la contraseña que quieres usar a partir de ahora.", b:"Guardar contraseña"}
+  }[mode];
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Cerebro Organizado · Método NeuroMaravilla™</p><h1>Rutinas que Integran<span>${T.h}</span></h1></header>
+  <form class="auth" id="af" novalidate>
+    <p>${T.p}</p>
+    ${mode === "signup" ? `<div class="field"><label for="an">Tu nombre</label><input type="text" id="an" autocomplete="name"></div>` : ""}
+    ${mode !== "reset" ? `<div class="field"><label for="ae">Correo</label><input type="email" id="ae" autocomplete="email" inputmode="email"></div>` : ""}
+    ${mode !== "forgot" ? `<div class="field"><label for="ap">Contraseña</label><input type="password" id="ap" autocomplete="${mode === "login" ? "current-password" : "new-password"}">${mode !== "login" ? `<div class="hint">Al menos 6 caracteres.</div>` : ""}</div>` : ""}
+    <button class="btn primary big" type="submit">${T.b}</button>
+    <p class="msg" id="am" role="status"></p>
+    <p class="note">${mode === "login" ? `¿Primera vez? <button type="button" class="linkbtn" data-m="signup">Crea tu cuenta</button> · <button type="button" class="linkbtn" data-m="forgot">He olvidado mi contraseña</button>` : mode === "reset" ? "" : `<button type="button" class="linkbtn" data-m="login">Volver a entrar</button>`}</p>
+  </form>
+  <p class="note">© Sandy the Wondermom · Método NeuroMaravilla™</p>`;
+  v.querySelectorAll("[data-m]").forEach(b => b.onclick = () => renderLogin(b.dataset.m));
+  const am = v.querySelector("#am"), btn = v.querySelector("button[type=submit]");
+  v.querySelector("#af").onsubmit = async e => {
+    e.preventDefault();
+    const email = ((v.querySelector("#ae") || {}).value || "").trim(), pw = (v.querySelector("#ap") || {}).value || "";
+    if (mode !== "reset" && !email) return msg(am, "Escribe tu correo.");
+    if (mode !== "forgot" && !pw) return msg(am, "Escribe tu contraseña.");
+    if ((mode === "signup" || mode === "reset") && pw.length < 6) return msg(am, "La contraseña necesita al menos 6 caracteres.");
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Un momento…";
+    let r;
+    try {
+      if (mode === "login") r = await sb.auth.signInWithPassword({email, password:pw});
+      if (mode === "signup") r = await sb.auth.signUp({email, password:pw, options:{data:{full_name:v.querySelector("#an").value.trim()}, emailRedirectTo:APP_URL}});
+      if (mode === "forgot") r = await sb.auth.resetPasswordForEmail(email, {redirectTo:APP_URL});
+      if (mode === "reset") r = await sb.auth.updateUser({password:pw});
+    } catch(err) { r = {error:err}; }
+    btn.disabled = false; btn.textContent = label;
+    const err = r && r.error;
+    if (err) {
+      const m = String(err.message || "");
+      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si es tu primera vez, crea tu cuenta.");
+      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo. Entra con tu contraseña o recupérala.");
+      return msg(am, "No se ha podido completar. Inténtalo de nuevo en un momento.");
+    }
+    if (mode === "forgot") return msg(am, "Listo. Revisa tu correo (y la carpeta de spam) para crear una contraseña nueva.", true);
+    if (mode === "signup" && !r.data.session) return msg(am, "Cuenta creada. Revisa tu correo para confirmarla.", true);
+    if (mode === "reset") { recovering = false; toast("Contraseña guardada"); }
+    start();
+  };
+}
+
+function renderNoAccess(){
+  const v = document.getElementById("v-noacc");
+  v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Consigue Rutinas que Integran<span>Juegos y momentos del día a día para trabajar los reflejos de Cerebro Organizado, adaptados a cómo se mueve tu hijo o hija.</span></h1></header>
+  <div class="box"><p>Has entrado como <strong>${esc(USER.email)}</strong>, pero este correo no tiene acceso a Rutinas que Integran o su acceso ha terminado.</p>
+  <ul class="plain"><li>73 juegos y actividades para los 8 reflejos del programa, con su ilustración.</li><li>Cada actividad en tres versiones: asistencia total, asistencia parcial y movilidad independiente.</li><li>Un plan nuevo cada día, con tu progreso y tu diario guardados en tu cuenta.</li></ul></div>
+  ${BUY_URL ? `<a class="btn primary big" style="display:block;text-align:center;text-decoration:none;margin-top:20px" href="${BUY_URL}" target="_blank" rel="noopener">Conseguir Rutinas que Integran</a><p class="note">Cuando completes la compra, vuelve aquí y entra con este mismo correo. El acceso puede tardar un poco en activarse.</p>` : `<p class="note">Si eres alumna de Cerebro Organizado y quieres conseguirla, escríbenos.</p>`}
+  <p class="note">¿Ya la tienes o te inscribiste con otro correo? Cierra la sesión y entra con ese correo.</p>
+  <button class="btn ghost big" id="lo" style="margin-top:12px">Cerrar sesión</button>`;
+  v.querySelector("#lo").onclick = logout;
+}
+
+async function logout(){
+  await sb.auth.signOut(); USER = null; S = EMPTY();
+  history.replaceState(null, "", location.pathname); renderLogin(); showOnly("v-login");
+}
+
+async function start(){
+  showOnly("v-loading");
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) { renderLogin(); showOnly("v-login"); return; }
+  USER = session.user;
+  const acc = await sb.rpc("tiene_acceso", {p:PRODUCTO});
+  if (acc.error || !acc.data) { renderNoAccess(); showOnly("v-noacc"); return; }
+  S = EMPTY();
+  try { const c = JSON.parse(localStorage.getItem(KEY + USER.id)); if (c) S = Object.assign(EMPTY(), c); } catch(e){}
+  const { data:row, error } = await sb.from("rutinas_estado").select("*").eq("user_id", USER.id).maybeSingle();
+  if (!error && row) S = {program:row.programa || null, done:row.hechas || {}, diary:row.diario || {}, favs:row.favoritas || []};
+  else if (!error && !row && (S.program || Object.keys(S.done).length)) pushRemote();
+  try { localStorage.setItem(KEY + USER.id, JSON.stringify(S)); } catch(e){}
+  if (!booted) { window.addEventListener("hashchange", route); booted = true; }
+  route();
+}
+
+sb.auth.onAuthStateChange(ev => {
+  if (ev === "PASSWORD_RECOVERY") { recovering = true; renderLogin("reset"); showOnly("v-login"); }
+});
+setTimeout(() => { if (!recovering) start(); }, 0);
+
+
+</script>
+</body>
+</html>
