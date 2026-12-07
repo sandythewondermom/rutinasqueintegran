@@ -1259,7 +1259,7 @@ function renderLogin(mode){
 function renderNoAccess(why){
   const v = document.getElementById("v-noacc");
   v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Consigue Rutinas que Integran<span>Juegos y momentos del día a día para trabajar los reflejos de Cerebro Organizado, adaptados a cómo se mueve tu hijo o hija.</span></h1></header>
-  <div class="box"><p>Has entrado como <strong>${esc(USER.email)}</strong>, pero tu año de acceso a Rutinas que Integran ha terminado.</p>
+  <div class="box"><p>Has entrado como <strong>${esc(USER.email)}</strong>, pero este correo no tiene acceso a Rutinas que Integran o su acceso ha terminado. Comprueba que estás usando el mismo correo con el que hiciste la compra.</p>
   <ul class="plain"><li>73 juegos y actividades para los 8 reflejos del programa, con su ilustración.</li><li>Cada actividad en tres versiones: asistencia total, asistencia parcial y movilidad independiente.</li><li>Un plan nuevo cada día, con tu progreso y tu diario guardados en tu cuenta.</li></ul></div>
   ${BUY_URL ? `<a class="btn primary big" style="display:block;text-align:center;text-decoration:none;margin-top:20px" href="${BUY_URL}" target="_blank" rel="noopener">Conseguir Rutinas que Integran</a><p class="note">Cuando completes la compra, vuelve aquí y entra con este mismo correo. El acceso puede tardar un poco en activarse.</p>` : `<p class="note">Si eres alumna de Cerebro Organizado y quieres conseguirla, escríbenos.</p>`}
   <p class="note">¿Ya la tienes o te inscribiste con otro correo? Cierra la sesión y entra con ese correo.</p>
@@ -1278,9 +1278,8 @@ async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) { renderLogin(); showOnly("v-login"); return; }
   USER = session.user;
-  // la primera vez que entra se activa su año de acceso (si ya lo tenía, no cambia nada)
-  const act = await sb.rpc("rutinas_activar");
-  let ok = false, why = act.error ? "activar: " + act.error.message + " · " : "";
+  // solo entra quien tiene su correo en la lista de accesos (se apunta solo al comprar en Kajabi)
+  let ok = false, why = "";
   const fila = await sb.from("accesos").select("caduca_en").eq("producto", PRODUCTO);
   if (!fila.error) {
     ok = (fila.data || []).some(r => !r.caduca_en || new Date(r.caduca_en) > new Date());
