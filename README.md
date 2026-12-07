@@ -3,7 +3,7 @@
 Herramienta de Cerebro Organizado · Método NeuroMaravilla™ · Sandy the Wondermom.
 
 - App: https://sandythewondermom.github.io/rutinasqueintegran/
-- Cuenta: la misma de Supabase que La Brújula del Lenguaje.
+- Entrada: con un código que llega al correo (sin contraseña). No depende de tener La Brújula.
 - Solo entran los correos de la tabla `accesos` con producto `rutinas` y acceso vigente (`caduca_en`).
 - Lo que guarda cada familia está en la tabla `rutinas_estado`.
 - Las ilustraciones están en `img/`, una por actividad (`<id>.webp`).
