@@ -1208,7 +1208,7 @@ function renderLogin(mode){
   mode = mode || "login";
   const v = document.getElementById("v-login");
   const T = {
-    login:{h:"Entra en tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra. Si ya tienes cuenta en La Brújula del Lenguaje, es la misma.", b:"Entrar"},
+    login:{h:"Entra en tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra.", b:"Entrar"},
     signup:{h:"Crea tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra.", b:"Crear mi cuenta"},
     forgot:{h:"Recupera tu acceso", p:"Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.", b:"Enviar enlace"},
     reset:{h:"Contraseña nueva", p:"Escribe la contraseña que quieres usar a partir de ahora.", b:"Guardar contraseña"}
@@ -1245,8 +1245,8 @@ function renderLogin(mode){
     if (err) {
       const m = String(err.message || "");
       if (mode === "login" && /confirm/i.test(m)) return msg(am, "Tu cuenta aún no está confirmada. Busca en tu correo (y en spam) el mensaje de confirmación, o pulsa «He olvidado mi contraseña» para recibir un enlace nuevo.");
-      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si ya tenías cuenta (por ejemplo, de La Brújula), usa esa contraseña o pulsa «He olvidado mi contraseña».");
-      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo (puede ser la de La Brújula). Vuelve a «Entrar» con esa contraseña o pulsa «He olvidado mi contraseña».");
+      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si no recuerdas tu contraseña, pulsa «He olvidado mi contraseña».");
+      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo. Vuelve a «Entrar» o, si no recuerdas la contraseña, pulsa «He olvidado mi contraseña».");
       return msg(am, "No se ha podido completar. Inténtalo de nuevo en un momento.");
     }
     if (mode === "forgot") return msg(am, "Listo. Revisa tu correo (y la carpeta de spam) para crear una contraseña nueva.", true);
