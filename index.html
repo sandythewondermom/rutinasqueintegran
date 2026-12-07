@@ -1186,7 +1186,7 @@ const PRODUCTO = "rutinas";
 const BUY_URL = ""; // enlace de compra en Kajabi; mientras esté vacío no sale el botón
 const EMPTY = () => ({program:null, done:{}, diary:{}, favs:[]});
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let USER = null, booted = false, saveT = null;
+let USER = null, booted = false, recovering = false, saveT = null;
 
 async function pushRemote(){
   if (!USER) return;
@@ -1204,69 +1204,54 @@ function showOnly(id){
 }
 function msg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
 
-let LOGIN_EMAIL = "";
 function renderLogin(mode){
-  mode = mode || "email";
+  mode = mode || "login";
   const v = document.getElementById("v-login");
   const T = {
-    email:{h:"Entra con tu correo", p:"Escribe el correo con el que te inscribiste o hiciste tu compra. Te enviaremos un código para entrar. No necesitas contraseña.", b:"Enviarme el código"},
-    code:{h:"Revisa tu correo", p:`Te hemos enviado un código a <strong>${esc(LOGIN_EMAIL)}</strong>. Escríbelo aquí. También puedes pulsar el botón del correo y entrarás directamente.`, b:"Entrar"}
+    login:{h:"Entra en tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra. Si ya tienes cuenta en La Brújula del Lenguaje, es la misma.", b:"Entrar"},
+    signup:{h:"Crea tu cuenta", p:"Usa el correo con el que te inscribiste o hiciste tu compra.", b:"Crear mi cuenta"},
+    forgot:{h:"Recupera tu acceso", p:"Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.", b:"Enviar enlace"},
+    reset:{h:"Contraseña nueva", p:"Escribe la contraseña que quieres usar a partir de ahora.", b:"Guardar contraseña"}
   }[mode];
   v.innerHTML = `<header class="top">${LOGO}<p class="prog">Cerebro Organizado · Método NeuroMaravilla™</p><h1>Rutinas que Integran<span>${T.h}</span></h1></header>
   <form class="auth" id="af" novalidate>
     <p>${T.p}</p>
-    ${mode === "email" ? `<div class="field"><label for="ae">Correo</label><input type="email" id="ae" autocomplete="email" inputmode="email" value="${esc(LOGIN_EMAIL)}"></div>`
-      : `<div class="field"><label for="ac">Código</label><input type="text" id="ac" autocomplete="one-time-code" inputmode="numeric" maxlength="10" style="letter-spacing:6px;font-size:22px;text-align:center"><div class="hint">Si no lo ves en unos minutos, mira en spam o en «Promociones».</div></div>`}
+    ${mode === "signup" ? `<div class="field"><label for="an">Tu nombre</label><input type="text" id="an" autocomplete="name"></div>` : ""}
+    ${mode !== "reset" ? `<div class="field"><label for="ae">Correo</label><input type="email" id="ae" autocomplete="email" inputmode="email"></div>` : ""}
+    ${mode !== "forgot" ? `<div class="field"><label for="ap">Contraseña</label><input type="password" id="ap" autocomplete="${mode === "login" ? "current-password" : "new-password"}">${mode !== "login" ? `<div class="hint">Al menos 6 caracteres.</div>` : ""}</div>` : ""}
     <button class="btn primary big" type="submit">${T.b}</button>
     <p class="msg" id="am" role="status"></p>
-    ${mode === "code" ? `<p class="note"><button type="button" class="linkbtn" id="again">Enviar otro código</button> · <button type="button" class="linkbtn" id="other">Usar otro correo</button></p>` : ""}
+    <p class="note">${mode === "login" ? `¿Primera vez? <button type="button" class="linkbtn" data-m="signup">Crea tu cuenta</button> · <button type="button" class="linkbtn" data-m="forgot">He olvidado mi contraseña</button>` : mode === "reset" ? "" : `<button type="button" class="linkbtn" data-m="login">Volver a entrar</button>`}</p>
   </form>
   <p class="note">© Sandy the Wondermom · Método NeuroMaravilla™</p>`;
+  v.querySelectorAll("[data-m]").forEach(b => b.onclick = () => renderLogin(b.dataset.m));
   const am = v.querySelector("#am"), btn = v.querySelector("button[type=submit]");
-  const busy = on => { btn.disabled = on; btn.textContent = on ? "Un momento…" : T.b; };
-
-  async function sendCode(email){
-    // 1º comprobamos que el correo tiene acceso, para no mandar códigos que no sirven
-    const chk = await sb.rpc("rutinas_correo_con_acceso", {correo: email});
-    if (!chk.error && chk.data === false) return {noacc:true};
-    const r = await sb.auth.signInWithOtp({email, options:{shouldCreateUser:true, emailRedirectTo:APP_URL}});
-    return r;
-  }
-  function sendError(err){
-    const m = String(err.message || "");
-    if (/rate|seconds|too many/i.test(m)) return "Ya te hemos enviado un código hace un momento. Espera un minuto y vuelve a intentarlo.";
-    return "No se ha podido enviar el código. Inténtalo de nuevo en un momento.";
-  }
-
-  if (mode === "code") {
-    v.querySelector("#other").onclick = () => renderLogin("email");
-    v.querySelector("#again").onclick = async () => {
-      msg(am, "Enviando…", true);
-      const r = await sendCode(LOGIN_EMAIL);
-      if (r.error) return msg(am, sendError(r.error));
-      msg(am, "Te hemos enviado un código nuevo. Usa el último que recibas.", true);
-    };
-    setTimeout(() => { const c = v.querySelector("#ac"); if (c) c.focus(); }, 50);
-  }
-
   v.querySelector("#af").onsubmit = async e => {
     e.preventDefault();
-    if (mode === "email") {
-      const email = v.querySelector("#ae").value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg(am, "Revisa el correo: parece que falta algo.");
-      busy(true); let r;
-      try { r = await sendCode(email); } catch(err) { r = {error:err}; }
-      busy(false);
-      if (r.noacc) return msg(am, "Este correo no tiene acceso a Rutinas que Integran. Prueba con el correo que usaste al inscribirte o al comprar en Kajabi. Si es el correcto, escríbenos y lo revisamos.");
-      if (r.error) return msg(am, sendError(r.error));
-      LOGIN_EMAIL = email; renderLogin("code"); return;
+    const email = ((v.querySelector("#ae") || {}).value || "").trim(), pw = (v.querySelector("#ap") || {}).value || "";
+    if (mode !== "reset" && !email) return msg(am, "Escribe tu correo.");
+    if (mode !== "forgot" && !pw) return msg(am, "Escribe tu contraseña.");
+    if ((mode === "signup" || mode === "reset") && pw.length < 6) return msg(am, "La contraseña necesita al menos 6 caracteres.");
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Un momento…";
+    let r;
+    try {
+      if (mode === "login") r = await sb.auth.signInWithPassword({email, password:pw});
+      if (mode === "signup") r = await sb.auth.signUp({email, password:pw, options:{data:{full_name:v.querySelector("#an").value.trim()}, emailRedirectTo:APP_URL}});
+      if (mode === "forgot") r = await sb.auth.resetPasswordForEmail(email, {redirectTo:APP_URL});
+      if (mode === "reset") r = await sb.auth.updateUser({password:pw});
+    } catch(err) { r = {error:err}; }
+    btn.disabled = false; btn.textContent = label;
+    const err = r && r.error;
+    if (err) {
+      const m = String(err.message || "");
+      if (mode === "login" && /confirm/i.test(m)) return msg(am, "Tu cuenta aún no está confirmada. Busca en tu correo (y en spam) el mensaje de confirmación, o pulsa «He olvidado mi contraseña» para recibir un enlace nuevo.");
+      if (mode === "login") return msg(am, "Correo o contraseña incorrectos. Si ya tenías cuenta (por ejemplo, de La Brújula), usa esa contraseña o pulsa «He olvidado mi contraseña».");
+      if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo (puede ser la de La Brújula). Vuelve a «Entrar» con esa contraseña o pulsa «He olvidado mi contraseña».");
+      return msg(am, "No se ha podido completar. Inténtalo de nuevo en un momento.");
     }
-    const token = v.querySelector("#ac").value.replace(/\D/g, "");
-    if (token.length < 6) return msg(am, "Escribe el código completo que te llegó por correo.");
-    busy(true); let r;
-    try { r = await sb.auth.verifyOtp({email:LOGIN_EMAIL, token, type:"email"}); } catch(err) { r = {error:err}; }
-    busy(false);
-    if (r.error) return msg(am, "El código no es correcto o ha caducado. Revisa que sea el último que te llegó, o pide uno nuevo.");
+    if (mode === "forgot") return msg(am, "Listo. Revisa tu correo (y la carpeta de spam) para crear una contraseña nueva.", true);
+    if (mode === "signup" && !r.data.session) return msg(am, "Cuenta creada. Revisa tu correo para confirmarla.", true);
+    if (mode === "reset") { recovering = false; toast("Contraseña guardada"); }
     start();
   };
 }
@@ -1274,7 +1259,7 @@ function renderLogin(mode){
 function renderNoAccess(why){
   const v = document.getElementById("v-noacc");
   v.innerHTML = `<header class="top">${LOGO}<p class="prog">Rutinas que Integran</p><h1>Consigue Rutinas que Integran<span>Juegos y momentos del día a día para trabajar los reflejos de Cerebro Organizado, adaptados a cómo se mueve tu hijo o hija.</span></h1></header>
-  <div class="box"><p>Has entrado como <strong>${esc(USER.email)}</strong>, pero este correo no tiene acceso a Rutinas que Integran o su acceso ha terminado.</p>
+  <div class="box"><p>Has entrado como <strong>${esc(USER.email)}</strong>, pero tu año de acceso a Rutinas que Integran ha terminado.</p>
   <ul class="plain"><li>73 juegos y actividades para los 8 reflejos del programa, con su ilustración.</li><li>Cada actividad en tres versiones: asistencia total, asistencia parcial y movilidad independiente.</li><li>Un plan nuevo cada día, con tu progreso y tu diario guardados en tu cuenta.</li></ul></div>
   ${BUY_URL ? `<a class="btn primary big" style="display:block;text-align:center;text-decoration:none;margin-top:20px" href="${BUY_URL}" target="_blank" rel="noopener">Conseguir Rutinas que Integran</a><p class="note">Cuando completes la compra, vuelve aquí y entra con este mismo correo. El acceso puede tardar un poco en activarse.</p>` : `<p class="note">Si eres alumna de Cerebro Organizado y quieres conseguirla, escríbenos.</p>`}
   <p class="note">¿Ya la tienes o te inscribiste con otro correo? Cierra la sesión y entra con ese correo.</p>
@@ -1293,14 +1278,14 @@ async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) { renderLogin(); showOnly("v-login"); return; }
   USER = session.user;
-  if (/access_token|code=|error/.test(location.hash + location.search)) history.replaceState(null, "", location.pathname);
-  // 1º miramos la ficha de acceso directamente; si eso falla, probamos la función
-  let ok = false, why = "";
+  // la primera vez que entra se activa su año de acceso (si ya lo tenía, no cambia nada)
+  const act = await sb.rpc("rutinas_activar");
+  let ok = false, why = act.error ? "activar: " + act.error.message + " · " : "";
   const fila = await sb.from("accesos").select("caduca_en").eq("producto", PRODUCTO);
   if (!fila.error) {
     ok = (fila.data || []).some(r => !r.caduca_en || new Date(r.caduca_en) > new Date());
-    why = fila.data && fila.data.length ? (ok ? "" : "acceso caducado") : "sin ficha para " + USER.email;
-  } else why = "accesos: " + fila.error.message;
+    why += fila.data && fila.data.length ? (ok ? "" : "acceso caducado") : "sin ficha para " + USER.email;
+  } else why += "accesos: " + fila.error.message;
   if (!ok) {
     const acc = await sb.rpc("tiene_acceso", {p:PRODUCTO});
     if (!acc.error && acc.data) ok = true;
@@ -1317,11 +1302,10 @@ async function start(){
   route();
 }
 
-// si entra pulsando el botón del correo (enlace mágico), arrancamos en cuanto haya sesión
 sb.auth.onAuthStateChange(ev => {
-  if (ev === "SIGNED_IN" && document.getElementById("v-login").classList.contains("on")) start();
+  if (ev === "PASSWORD_RECOVERY") { recovering = true; renderLogin("reset"); showOnly("v-login"); }
 });
-setTimeout(start, 0);
+setTimeout(() => { if (!recovering) start(); }, 0);
 
 
 </script>

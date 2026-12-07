@@ -3,7 +3,7 @@
 Herramienta de Cerebro Organizado · Método NeuroMaravilla™ · Sandy the Wondermom.
 
 - App: https://sandythewondermom.github.io/rutinasqueintegran/
-- Entrada: con un código que llega al correo (sin contraseña). No depende de tener La Brújula.
+- Entrada: cada madre crea su cuenta con correo y contraseña. Su año de acceso empieza la primera vez que entra (función `rutinas_activar`) y se cierra solo a los 12 meses.
 - Solo entran los correos de la tabla `accesos` con producto `rutinas` y acceso vigente (`caduca_en`).
 - Lo que guarda cada familia está en la tabla `rutinas_estado`.
 - Las ilustraciones están en `img/`, una por actividad (`<id>.webp`).
