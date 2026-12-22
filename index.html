@@ -1208,7 +1208,7 @@ function showOnly(id){
 }
 function msg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
 
-function renderLogin(mode){
+function renderLogin(mode, correo){
   mode = mode || "login";
   const v = document.getElementById("v-login");
   const T = {
@@ -1218,6 +1218,7 @@ function renderLogin(mode){
     reset:{h:"Contraseña nueva", p:"Escribe la contraseña que quieres usar a partir de ahora.", b:"Guardar contraseña"}
   }[mode];
   v.innerHTML = `<header class="top">${LOGO}<p class="prog">Cerebro Organizado · Método NeuroMaravilla™</p><h1>Rutinas que Integran<span>${T.h}</span></h1></header>
+  ${mode === "login" ? `<div class="box" style="padding-bottom:16px"><p><strong>¿Acabas de comprar o nunca has entrado?</strong> Antes de entrar tienes que crear tu cuenta. Solo se hace una vez.</p><button type="button" class="btn ghost big" data-m="signup">Es mi primera vez: crear mi cuenta</button></div>` : ""}
   <form class="auth" id="af" novalidate>
     <p>${T.p}</p>
     ${mode === "signup" ? `<div class="field"><label for="an">Tu nombre</label><input type="text" id="an" autocomplete="name"></div>` : ""}
@@ -1225,10 +1226,14 @@ function renderLogin(mode){
     ${mode !== "forgot" ? `<div class="field"><label for="ap">Contraseña</label><input type="password" id="ap" autocomplete="${mode === "login" ? "current-password" : "new-password"}">${mode !== "login" ? `<div class="hint">Al menos 6 caracteres.</div>` : ""}</div>` : ""}
     <button class="btn primary big" type="submit">${T.b}</button>
     <p class="msg" id="am" role="status"></p>
-    <p class="note">${mode === "login" ? `¿Primera vez? <button type="button" class="linkbtn" data-m="signup">Crea tu cuenta</button> · <button type="button" class="linkbtn" data-m="forgot">He olvidado mi contraseña</button>` : mode === "reset" ? "" : `<button type="button" class="linkbtn" data-m="login">Volver a entrar</button>`}</p>
+    <p class="note">${mode === "login" ? `<button type="button" class="linkbtn" data-m="forgot">He olvidado mi contraseña</button>` : mode === "reset" ? "" : `<button type="button" class="linkbtn" data-m="login">Volver a entrar</button>`}</p>
   </form>
   <p class="note">© Sandy the Wondermom · Método NeuroMaravilla™</p>`;
-  v.querySelectorAll("[data-m]").forEach(b => b.onclick = () => renderLogin(b.dataset.m));
+  const ae = v.querySelector("#ae");
+  if (ae && correo) ae.value = correo;
+  // al cambiar de pantalla se conserva el correo ya escrito
+  const irA = m => renderLogin(m, ae ? ae.value.trim() : "");
+  v.querySelectorAll("[data-m]").forEach(b => b.onclick = () => irA(b.dataset.m));
   const am = v.querySelector("#am"), btn = v.querySelector("button[type=submit]");
   v.querySelector("#af").onsubmit = async e => {
     e.preventDefault();
@@ -1253,7 +1258,16 @@ function renderLogin(mode){
       if (/registered|already/i.test(m)) return msg(am, "Ya hay una cuenta con este correo. Vuelve a «Entrar» o, si no recuerdas la contraseña, pulsa «He olvidado mi contraseña».");
       return msg(am, "No se ha podido completar. Inténtalo de nuevo en un momento.");
     }
-    if (mode === "forgot") return msg(am, "Listo. Revisa tu correo (y la carpeta de spam) para crear una contraseña nueva.", true);
+    if (mode === "forgot") {
+      // Supabase no avisa si el correo no tiene cuenta: se lo explicamos a ella
+      msg(am, "Si ya creaste tu cuenta, te llegará un correo en unos minutos (mira también en spam). Si es tu primera vez, no te llegará nada: ", true);
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "linkbtn"; c.textContent = "crea tu cuenta aquí"; c.onclick = () => irA("signup");
+      am.append(c, ".");
+      return;
+    }
+    // con un correo que ya tiene cuenta, Supabase responde sin error y sin enviar nada (identities vacío)
+    if (mode === "signup" && r.data.user && (r.data.user.identities || []).length === 0) return msg(am, "Ya hay una cuenta con este correo. Vuelve a «Entrar» o, si no recuerdas la contraseña, pulsa «He olvidado mi contraseña».");
     if (mode === "signup" && !r.data.session) return msg(am, "Cuenta creada. Revisa tu correo para confirmarla.", true);
     if (mode === "reset") { recovering = false; toast("Contraseña guardada"); }
     start();
